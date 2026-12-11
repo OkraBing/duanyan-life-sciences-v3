@@ -771,4 +771,80 @@ if(typeof MV_BATCH!=='undefined'&&Array.isArray(MV_BATCH)){
  }
 }
 
+
+/* ── §20 外部等待：挂起卡 ────────────────────────────────────
+   这一类任务交付给人或实验台，系统不执行、也无法中止。所以它
+   不能用批次卡：批次卡按条计数、带停止键，两样在这里都是假的。
+
+   挂起卡只说四件事——送出了什么、给谁、什么时候送的、回来没有。
+   不给进度百分比（没有「做到 40%」这回事），不给停止键（东西在
+   别人手上），未回传也不标成失败。
+
+   动作只放真能用的：回到产生它的那段对话；已回收的再加一个
+   「查看对账」。催办、导入回传这些现在没有，所以不摆。 */
+const SKIN_HOLD=[
+ {id:'h1',k:'darkvirome',n:'qPCR 送检验证',
+  what:'195 条候选序列 + 对应引物',to:'外部湿实验室',at:'12-05 09:20',
+  back:195,all:195,st:'done',
+  note:'已回收 195 行，逐条对上编号；其中 32 条首轮阴性经引物覆盖度复核后改判为阳性。',
+  from:'example-nexominer-recon',fromN:'qPCR 回传对账'},
+
+ {id:'h2',k:'darkvirome',n:'科级及以上候选人工复核',
+  what:'4,439 个候选（科级新 4,128 · 目级及以上 311）',to:'分类学审编组（外部）',at:'12-10 16:40',
+  back:0,all:4439,st:'wait',
+  note:'等待回传。系统不执行这一步，也无法中止；端砚目前没有复核队列，清单导出后在外部完成。',
+  from:'example-nexominer-mine',fromN:'vOTU 挖掘与新颖度分层'},
+
+ {id:'h3',k:'sleep',n:'分歧段落第三人裁定',
+  what:'20 段两名评分者判读不一致的 epoch',to:'第三位评分者（外部）',at:'12-09 11:05',
+  back:0,all:20,st:'wait',
+  note:'等待回传。裁定结果会改写参照集，因此回来之后要重算一致率。',
+  from:'example-seekbrain-psg',fromN:'PSG 分期一致率诊断'}
+];
+function skinHoldCard(h){
+ const st=h.st==='done'?'<span class="hold-st is-back">已回收 · 已对账</span>'
+                       :'<span class="hold-st is-wait">等待回传</span>';
+ const rows=[['送出内容',esc(h.what)],['接收方',esc(h.to)],['送出时间',esc(h.at)],
+   ['回收','<b class="num">'+h.back.toLocaleString()+'</b> / '+h.all.toLocaleString()]];
+ return '<article class="hold-c" data-mvk="'+esc(h.k)+'">'
+  +'<div class="hold-h"><strong>'+esc(h.n)+'</strong>'
+   +'<span class="rs-tag">示例</span><span class="grow"></span>'
+   +'<span class="hold-m">'+esc(mvModeName(h.k))+'</span>'+st+'</div>'
+  +'<dl class="hold-d">'+rows.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'
+  +'<p class="hold-n">'+esc(h.note)+'</p>'
+  +'<div class="hold-a"><button class="lnk" type="button" data-holdfrom="'+esc(h.from)+'">来源对话 · '+esc(h.fromN)+'</button>'
+   +(h.st==='done'?'<button class="lnk" type="button" data-holdrecon="'+esc(h.from)+'">查看对账</button>':'')
+   +'</div></article>';
+}
+function skinHoldList(){
+ const q=(ui.query||'').trim().toLowerCase();
+ const items=SKIN_HOLD.filter(h=>(h.n+h.to+h.what).toLowerCase().includes(q));
+ if(!items.length)return hint('没有匹配的等待项。');
+ return '<p class="hold-lead">交付给人或实验台的任务。系统不执行、也无法中止，只记录送出了什么、在等谁、回来没有。</p>'
+  +'<div class="hold-l">'+items.map(skinHoldCard).join('')+'</div>';
+}
+if(typeof V!=='undefined'&&typeof V.tasklist==='function'&&typeof ui!=='undefined'){
+ const skinPrevTaskPage=V.tasklist;
+ V.tasklist=function(){
+  let html;
+  try{html=skinPrevTaskPage.apply(this,arguments)}catch(e){return skinPrevTaskPage.apply(this,arguments)}
+  const t=document.createElement('template');t.innerHTML=html;
+  const nav=t.content.querySelector('.rw-tabs');
+  if(nav)nav.insertAdjacentHTML('beforeend',btn('外部等待','tab','外部等待',ui.tab==='外部等待'?'active':''));
+  if(ui.tab==='外部等待'){
+   const body=t.content.querySelector('#rw-task-body');
+   if(body)body.innerHTML=skinHoldList();
+   /* 状态筛选是批次的状态机，对挂起项没有意义，去掉只留搜索 */
+   t.content.querySelectorAll('.rw-filters select').forEach(s=>s.remove());
+  }
+  return t.innerHTML;
+ };
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-holdfrom],[data-holdrecon]');
+  if(!a)return;
+  const id=a.dataset.holdfrom||a.dataset.holdrecon;
+  if(typeof selectThread==='function')selectThread(id);
+ });
+}
+
 }
