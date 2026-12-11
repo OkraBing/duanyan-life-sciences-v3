@@ -292,8 +292,10 @@
 /* 场景：分段控件 */
 :root[data-skin="b"] .rw-home .start-scenes{
   display:flex!important;width:fit-content;margin:0 auto clamp(22px,4vh,40px)!important;gap:2px!important;padding:3px!important;background:var(--surface-2)!important;
-  border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--b-sh-1)!important;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--b-sh-1)!important}
+/* 这里原本还有一条 backdrop-filter:blur(8px)。底已经是不透明的 --surface-2，
+   模糊到的是它自己，看不出任何效果，只给 #view 里留下一个每帧重合成的层。
+   和 skin-a.css:90 记的是同一个坑。 */
 :root[data-skin="b"][data-theme="dark"] .rw-home .start-scenes{background:rgba(255,255,255,.04)!important}
 :root[data-skin="b"] .rw-home .start-scenes button{
   border:0!important;background:transparent!important;box-shadow:none!important;border-radius:9px!important;
