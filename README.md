@@ -1,5 +1,12 @@
 # 端砚 · 生命科学 v3.6 原型
 
+## 皮肤 B（2026-12-11）
+
+MVP 线上版换上一层新皮肤，通篇浅色：logo 的串珠环成为新对话的主视觉，批量进度、榜单名次也用「由大到小的一串珠」表达；主操作和当前位置用靛蓝，朱只留给通知与失败，五条研究方向各自的身份色只上在数据和图标上。没设过主题的访客默认浅色。
+
+- 样式在 `src/skin-b.css`，行为在 `src/skin-b.js`，叠在皮肤 A 之上，只在 MVP 里生效；地址加 `?skin=a` 可以回到改造前对照
+- 五十轮审查：`node review/skin-b-tricky50.cjs mvp.html`，记录见 `review/skin-b-tricky50-20261211.md`
+
 ## v3.6 更新
 
 [打开在线原型](https://okrabing.github.io/duanyan-life-sciences-2/) · [下载 v3.6 发布包](https://github.com/OkraBing/duanyan-life-sciences-2/releases/tag/v3.6)

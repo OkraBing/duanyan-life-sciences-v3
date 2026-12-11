@@ -1,0 +1,528 @@
+/* ── 皮肤 B · 串珠 ─────────────────────────────────────────
+   2026-12-10。用户：「太素、太没有设计感，要更 iconic、高级简约、有科技感」；
+   改到一半追加：「尽量以浅色为主，不要出现深色」。所以这一版通篇浅色：
+   没有深色侧栏、没有实心墨块，主操作用一档中明度的靛蓝。
+
+   一处大胆，其余克制：
+     · 大胆的那一处是 logo 的串珠环。它从侧栏的一枚标，变成整个产品的视觉语言：
+       新对话的主视觉、批量进度、榜单名次，都用「由大到小的一串珠」表达。
+     · 科技感不靠霓虹也不靠暗色，靠精度：发丝线、微孔板点阵、等宽对齐的数位、分段进度。
+
+   颜色：
+     · 靛蓝 --acc 只做「可以点 / 正在发生」：主按钮、发送、当前页的珠、进度、焦点环
+     · 朱只给「要你看一眼」：通知、失败数、主视觉里跑出环外的那颗珠
+     · 五条线的身份色只上在数据和它的图标上
+   仍然禁止：单侧色条、眉题、渐变字、emoji 当图标；logo 的形状一笔不改。
+
+   全部挂在 :root[data-skin="b"] 下（skin-b.js 在 MVP 里打开它），
+   地址加 ?skin=a 可以关掉对照。完整版不受影响。 */
+
+:root[data-skin="b"]{
+  --acc:#4F5BD5;--acc-2:#4450C4;--acc-ink:#3A46B0;--acc-soft:#EEF0FC;--acc-line:#D5D9F6;
+  --zhu:#C2412F;--zhu-soft:rgba(194,65,47,.10);
+  --side:#F1F2F6;
+  --b-r-card:14px;--b-r-ctl:9px;
+  --b-sh-1:0 1px 2px rgba(20,21,25,.05);
+  --b-sh-float:0 1px 2px rgba(20,21,25,.05),0 12px 32px -10px rgba(20,21,25,.16);
+  --b-sh-pop:0 2px 6px rgba(20,21,25,.06),0 24px 56px -16px rgba(20,21,25,.28);
+  --b-ease:cubic-bezier(.2,.7,.2,1);
+}
+:root[data-skin="b"]:not([data-theme="dark"]){
+  --paper:#F8F8FA;--surface:#FFFFFF;--surface-2:#F2F3F6;--surface-3:#E7E8EE;
+  --ink:#16171C;--ink-2:#30323A;--ink-3:#545764;--ink-4:#5F6270;
+  --line:#E3E4EA;--line-2:#EDEEF2;
+  --dry:#4F5BD5;--dry-soft:#EEF0FC;--dry-ink:#3A46B0;--dry-dim:#C9CCDA;
+  --focus:#4F5BD5;--seal:#4F5BD5;
+  --rw-accent:#4F5BD5;--rw-text:#16171C;--rw-muted:#545764;--rw-line:#E3E4EA;--rw-paper:#F8F8FA;
+}
+/* 深色只在设置里明确选了「深色」时出现（skin-b.js 把「跟随系统」落到浅色） */
+:root[data-skin="b"][data-theme="dark"]{
+  --paper:#101014;--surface:#18181D;--surface-2:#1F1F25;--surface-3:#2A2A31;--line:#2C2C34;--line-2:#24242B;
+  --acc:#8C95F0;--acc-2:#9CA4F3;--acc-ink:#AEB5F5;--acc-soft:#23253A;--acc-line:#3A3E63;--side:#141419;
+  --rw-accent:#8C95F0;--rw-text:#ECEBF2;--rw-line:#2C2C34;--rw-paper:#101014;
+  --b-sh-float:0 1px 2px rgba(0,0,0,.4),0 12px 32px -10px rgba(0,0,0,.6);
+  --b-sh-pop:0 2px 6px rgba(0,0,0,.4),0 24px 56px -16px rgba(0,0,0,.7);
+}
+
+/* ── 0 纸 ───────────────────────────────────────────────── */
+:root[data-skin="b"] body{background:var(--paper)}
+:root[data-skin="b"] body::before{background:var(--paper)!important}
+:root[data-skin="b"] body::after{opacity:0!important}
+:root[data-skin="b"] #main{background:transparent}
+:root[data-skin="b"] ::selection{background:rgba(79,91,213,.16)}
+
+/* ── 1 侧栏：浅灰一栏，当前页是一张白卡 ─────────────────── */
+:root[data-skin="b"] #side{
+  background:var(--side)!important;color:var(--ink-2);
+  border-right:1px solid var(--line)!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+:root[data-skin="b"] #side .brand-mark{color:var(--ink)!important;background:transparent!important}
+:root[data-skin="b"] #side .brand-home:hover .brand-mark{background:transparent!important}
+:root[data-skin="b"] #side .brand-n{color:var(--ink)!important;letter-spacing:.06em}
+:root[data-skin="b"] #side .brand-s{color:var(--ink-4)!important}
+:root[data-skin="b"] #side .side-toggle{color:var(--ink-4)!important;background:transparent!important;border-color:transparent!important}
+:root[data-skin="b"] #side .side-toggle:hover{color:var(--ink)!important;background:rgba(22,23,28,.05)!important}
+
+:root[data-skin="b"] #side .gs-trigger{
+  background:var(--surface)!important;border:1px solid var(--line)!important;
+  color:var(--ink-4)!important;border-radius:var(--b-r-ctl)!important;box-shadow:var(--b-sh-1)!important;
+  transition:border-color .15s;
+}
+:root[data-skin="b"] #side .gs-trigger:hover{border-color:var(--dry-dim)!important;color:var(--ink-3)!important}
+:root[data-skin="b"] #side .gs-kbd{background:var(--surface-2)!important;border:1px solid var(--line)!important;color:var(--ink-4)!important;box-shadow:none!important;font-family:var(--num)}
+
+:root[data-skin="b"] #side .lbl{color:var(--ink-4)!important;font-weight:500!important;letter-spacing:.02em!important}
+:root[data-skin="b"] #side :is(.nav-group.is-sep,.skin-side-top,#navScroll,.nav-group){border-color:var(--line)!important}
+:root[data-skin="b"] #side .nav{
+  color:var(--ink-2)!important;background:transparent!important;border:1px solid transparent!important;border-radius:var(--b-r-ctl)!important;
+  position:relative;transition:background .15s,color .15s,border-color .15s;
+}
+:root[data-skin="b"] #side .nav svg{color:var(--ink-4);opacity:1}
+:root[data-skin="b"] #side .nav:hover{background:rgba(22,23,28,.045)!important;color:var(--ink)!important}
+:root[data-skin="b"] #side .nav:hover svg{color:var(--ink-2)}
+:root[data-skin="b"] #side .nav[aria-current="page"]{
+  background:var(--surface)!important;color:var(--ink)!important;font-weight:600;
+  border-color:var(--line)!important;box-shadow:var(--b-sh-1)!important;
+}
+:root[data-skin="b"] #side .nav[aria-current="page"] svg{color:var(--acc)}
+/* 当前页：不画竖条，挂一颗靛蓝珠——串珠里的一颗。朱留给通知。 */
+:root[data-skin="b"] #side .nav[aria-current="page"]::before{display:none!important}
+:root[data-skin="b"] #side .nav[aria-current="page"]::after{
+  content:"";position:absolute;right:10px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;
+  background:var(--acc);box-shadow:0 0 0 3px var(--acc-soft);
+}
+:root[data-skin="b"] #side[data-collapsed="1"] .nav[aria-current="page"]::after{right:4px;top:6px;margin:0}
+
+/* 历史：标题、分组、更多 */
+:root[data-skin="b"] #side :is(.history-open,.history-title){color:var(--ink-2)!important}
+:root[data-skin="b"] #side .history-item{border-radius:var(--b-r-ctl)!important;background:transparent!important}
+:root[data-skin="b"] #side .history-item:hover,:root[data-skin="b"] #side .history-item:focus-within{background:rgba(22,23,28,.045)!important}
+:root[data-skin="b"] #side .history-item:hover .history-title{color:var(--ink)!important}
+:root[data-skin="b"] #side :is(.history-item.on,.history-item[aria-current],.history-item.is-cur,.history-item.active){background:var(--surface)!important;box-shadow:var(--b-sh-1)}
+:root[data-skin="b"] #side :is(.history-item.on,.history-item[aria-current],.history-item.is-cur,.history-item.active) .history-title{color:var(--ink)!important;font-weight:550}
+:root[data-skin="b"] #side :is(.history-more,.group-bar button,.group-row button){color:var(--ink-4)!important;background:transparent!important}
+:root[data-skin="b"] #side :is(.history-more,.group-bar button):hover{color:var(--ink)!important;background:rgba(22,23,28,.06)!important}
+:root[data-skin="b"] #side .group-name{color:var(--ink)!important;font-weight:550}
+:root[data-skin="b"] #side .group-row:hover{background:rgba(22,23,28,.03)!important}
+:root[data-skin="b"] #side .group-name>span:first-child{color:var(--ink-4)!important}
+
+/* 账号行 */
+:root[data-skin="b"] #side :is(#navAcct,.acct-row,.acct){border-color:var(--line)!important;background:transparent!important}
+:root[data-skin="b"] #side :is(.acct-me,.acct-n,.acct-name){color:var(--ink)!important}
+:root[data-skin="b"] #side :is(.av,.acct-av,.me-av){background:var(--acc-soft)!important;color:var(--acc-ink)!important;border:1px solid var(--acc-line)!important}
+:root[data-skin="b"] #side :is(.acct-row button,.acct-bell,.bell){color:var(--ink-4)!important}
+:root[data-skin="b"] #side :is(.acct-row button,.acct-bell,.bell):hover{color:var(--ink)!important;background:rgba(22,23,28,.06)!important}
+:root[data-skin="b"] #side :is(.dot,.nav-dot,.bell-dot,.acct-dot){background:var(--zhu)!important;box-shadow:0 0 0 2px var(--side)!important}
+:root[data-skin="b"] #side *{scrollbar-color:var(--dry-dim) transparent;scrollbar-width:thin}
+:root[data-skin="b"] .rw-sidebar-resize:hover,:root[data-skin="b"] .rw-sidebar-resize:active{background:var(--acc-line)!important}
+@media(max-width:860px){
+  :root[data-skin="b"] .rw-drawer-open #side{background:var(--side)!important}
+  :root[data-skin="b"] .rw-mobile{background:var(--surface)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
+}
+
+/* ── 2 字与页头 ─────────────────────────────────────────── */
+:root[data-skin="b"] .rw-page{padding-top:40px!important}
+:root[data-skin="b"] .rw-head{align-items:flex-end;gap:16px;margin-bottom:22px}
+:root[data-skin="b"] .rw-head h1,:root[data-skin="b"] .pg-hd h1,:root[data-skin="b"] .page.me h1{
+  font-size:28px!important;line-height:1.2!important;font-weight:600!important;letter-spacing:-.012em;color:var(--ink)!important;margin:0!important}
+:root[data-skin="b"] .rw-head .rw-hint{margin-top:6px;font-size:14px;color:var(--ink-3)}
+:root[data-skin="b"] .rw-page h2,:root[data-skin="b"] .rw-section-head h2{font-size:17px;font-weight:600;letter-spacing:-.005em;color:var(--ink)}
+:root[data-skin="b"] :is(.num,td.num,th.num){font-family:var(--num);font-variant-numeric:tabular-nums}
+:root[data-skin="b"] .rw-page>.rw-btn.back,:root[data-skin="b"] .rw-btn.back{
+  display:inline-flex!important;align-items:center;gap:4px;padding:4px 10px 4px 6px!important;margin-left:-6px;border-radius:999px!important;
+  color:var(--ink-3)!important;font-size:13px!important;font-weight:500;background:transparent!important;border:0!important;text-decoration:none!important}
+:root[data-skin="b"] .rw-btn.back:hover{background:var(--surface-2)!important;color:var(--ink)!important}
+
+/* ── 3 控件 ─────────────────────────────────────────────── */
+/* 按钮：主操作靛蓝实底；次操作白底发丝边；链接靛蓝字下划线 */
+:root[data-skin="b"] #view :is(.rw-btn.primary,.btn-pri,.ctl-go,.rw-btn-primary){
+  background:var(--acc)!important;color:#fff!important;border:1px solid var(--acc)!important;
+  border-radius:var(--b-r-ctl)!important;font-weight:550!important;
+  box-shadow:var(--b-sh-1)!important;
+  transition:background .15s,transform .15s var(--b-ease)}
+:root[data-skin="b"] #view :is(.rw-btn.primary,.btn-pri,.rw-btn-primary):hover{background:var(--acc-2)!important;border-color:var(--acc-2)!important}
+:root[data-skin="b"] #view :is(.rw-btn.primary,.btn-pri,.rw-btn-primary):active{transform:translateY(1px)}
+:root[data-skin="b"] #view .rw-btn:not(.link):not(.back):not(.primary):not(.active):not([data-rw="tab"]),
+:root[data-skin="b"] #view .rw-btn-outline,
+:root[data-skin="b"] :is(#view,dialog,.rw-dialog) .btn:not(.btn-pri):not(.btn-gh):not(.btn-danger){
+  background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;
+  border-radius:var(--b-r-ctl)!important;font-weight:500;box-shadow:var(--b-sh-1)!important;
+  transition:border-color .15s,background .15s}
+:root[data-skin="b"] #view .rw-btn:not(.link):not(.back):not(.primary):not(.active):not([data-rw="tab"]):hover,
+:root[data-skin="b"] #view .rw-btn-outline:hover,
+:root[data-skin="b"] :is(#view,dialog,.rw-dialog) .btn:not(.btn-pri):not(.btn-gh):not(.btn-danger):hover{border-color:var(--ink-4)!important;background:var(--surface)!important}
+:root[data-skin="b"] #view .rw-btn.link,:root[data-skin="b"] #view .lnk{
+  color:var(--acc-ink)!important;font-weight:550;text-decoration:underline;text-decoration-color:var(--acc-line);
+  text-decoration-thickness:1.5px;text-underline-offset:4px;transition:text-decoration-color .15s}
+:root[data-skin="b"] #view .rw-btn.link:hover,:root[data-skin="b"] #view .lnk:hover{text-decoration-color:var(--acc-ink)}
+:root[data-skin="b"] #view .rw-btn:disabled,:root[data-skin="b"] #view .btn:disabled{opacity:.45}
+
+/* 输入框与下拉 */
+:root[data-skin="b"] #view :is(input[type="search"],input[type="text"],input:not([type]),.ctl-dd.as-input,select.input,.input){
+  border:1px solid var(--line)!important;border-radius:var(--b-r-ctl)!important;background-color:var(--surface)!important;
+  box-shadow:var(--b-sh-1)!important;height:34px!important;min-height:34px!important;transition:border-color .15s,box-shadow .15s}
+:root[data-skin="b"] #view :is(input[type="search"],input[type="text"],input:not([type])){padding-left:34px!important;
+  background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A8D99' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4.2-4.2'/%3E%3C/svg%3E") 11px 50%/15px no-repeat!important}
+:root[data-skin="b"] #view input[type="text"]:not([placeholder*="搜索"]),:root[data-skin="b"] #view input:not([type]):not([placeholder*="搜索"]){padding-left:12px!important;background-image:none!important}
+:root[data-skin="b"] #view :is(input,.ctl-dd.as-input,.input):hover{border-color:var(--dry-dim)!important}
+:root[data-skin="b"] #view :is(input,.input):focus{border-color:var(--acc)!important;box-shadow:0 0 0 4px var(--acc-soft)!important;outline:0!important}
+:root[data-skin="b"] #view textarea.input{height:auto!important}
+:root[data-skin="b"] #view .ds-kind{height:auto!important}
+
+/* 页签：一条发丝底线 + 墨色指示条（指示条在下，不是单侧色条） */
+:root[data-skin="b"] #view :is(.rw-tabs,.db-tabs){display:flex;gap:4px;border-bottom:1px solid var(--line)!important;margin-bottom:20px}
+:root[data-skin="b"] #view :is(.rw-tabs .rw-btn,.db-tab){
+  position:relative;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:10px 12px 12px!important;margin:0 0 -1px!important;color:var(--ink-3)!important;font-size:14px!important;font-weight:500!important;
+  text-decoration:none!important;transition:color .15s}
+:root[data-skin="b"] #view :is(.rw-tabs .rw-btn,.db-tab):first-child{margin-left:-12px!important}
+:root[data-skin="b"] #view :is(.rw-tabs .rw-btn,.db-tab):hover{color:var(--ink)!important}
+:root[data-skin="b"] #view :is(.rw-tabs .rw-btn.active,.db-tab.on,.db-tab[aria-selected="true"]){color:var(--ink)!important;font-weight:600!important}
+:root[data-skin="b"] #view :is(.rw-tabs .rw-btn,.db-tab)::after{
+  content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:var(--acc);
+  transform:scaleX(0);transition:transform .22s var(--b-ease)}
+:root[data-skin="b"] #view :is(.rw-tabs .rw-btn.active,.db-tab.on,.db-tab[aria-selected="true"])::after{transform:scaleX(1)}
+
+/* 分段控件（数据集种类、虚拟细胞四类、示例页签） */
+:root[data-skin="b"] #view .ds-kinds{display:inline-flex;gap:2px;padding:3px;background:var(--surface-2);border-radius:11px;border:1px solid var(--line-2)}
+:root[data-skin="b"] #view .ds-kind{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:8px!important;
+  color:var(--ink-3)!important;font-weight:500!important;padding:6px 12px!important;transition:background .15s,color .15s}
+:root[data-skin="b"] #view .ds-kind:hover{color:var(--ink)!important}
+:root[data-skin="b"] #view .ds-kind.on{background:var(--surface)!important;color:var(--ink)!important;font-weight:600!important;
+  box-shadow:var(--b-sh-1)!important}
+:root[data-skin="b"] #view .ds-kind .num{color:var(--ink-4)!important;margin-left:4px;font-weight:500}
+
+/* ── 4 面板与表格 ──────────────────────────────────────── */
+:root[data-skin="b"] #view :is(.rw-panel,.card,.mv-sec>.tbl-wrap){
+  background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--b-r-card)!important;
+  box-shadow:var(--b-sh-1)!important}
+:root[data-skin="b"] #view .rw-panel>h2:first-child{font-size:13px!important;font-weight:600;color:var(--ink-3)!important;margin:0 0 12px!important}
+
+:root[data-skin="b"] #view .rw-table{border:1px solid var(--line);border-radius:var(--b-r-card);background:var(--surface);overflow:auto;box-shadow:var(--b-sh-1)}
+:root[data-skin="b"] #view .rw-panel .rw-table{border:0;box-shadow:none;border-radius:0;background:transparent}
+:root[data-skin="b"] #view :is(.rw-table,.tbl-wrap) table{border-collapse:separate;border-spacing:0;width:100%}
+:root[data-skin="b"] #view :is(.rw-table,.tbl-wrap) thead th{
+  position:sticky;top:0;z-index:1;background:var(--surface)!important;
+  font-size:12px!important;font-weight:500!important;color:var(--ink-4)!important;letter-spacing:.01em;text-transform:none;
+  border-bottom:1px solid var(--line)!important;padding:12px 16px!important;white-space:nowrap}
+:root[data-skin="b"] #view :is(.rw-table,.tbl-wrap) tbody td{border-bottom:1px solid var(--line-2)!important;padding:12px 14px!important;vertical-align:middle}
+:root[data-skin="b"] #view :is(.rw-table,.tbl-wrap) thead th{padding-left:14px!important;padding-right:14px!important}
+:root[data-skin="b"] #view td.b-nw{white-space:nowrap}
+:root[data-skin="b"] #view :is(.rw-table,.tbl-wrap) tbody tr:last-child td{border-bottom:0!important}
+:root[data-skin="b"] #view :is(.rw-table,.tbl-wrap) tbody tr{transition:background .12s}
+:root[data-skin="b"] #view :is(.rw-table,.tbl-wrap) tbody tr:hover td{background:rgba(20,21,25,.022)}
+:root[data-skin="b"][data-theme="dark"] #view :is(.rw-table,.tbl-wrap) tbody tr:hover td{background:rgba(255,255,255,.03)}
+:root[data-skin="b"] #view .rw-table td>small{display:block;margin-top:3px;font-family:var(--mono);font-size:11.5px;color:var(--ink-4);letter-spacing:0}
+:root[data-skin="b"] #view .rw-table td>.rw-btn.link{font-size:14.5px;text-decoration-color:transparent}
+:root[data-skin="b"] #view .rw-table td:first-child>.rw-btn.link{color:var(--ink)!important}
+:root[data-skin="b"] #view .rw-table td>.rw-btn.link:hover{text-decoration-color:var(--ink)}
+:root[data-skin="b"] #view .rw-table td:has(input[type="checkbox"]){width:44px}
+
+/* 状态：圆点 + 字，不填色块。运行中的点会呼吸。 */
+:root[data-skin="b"] .rw-status,:root[data-skin="b"] .mv-st2{
+  display:inline-flex!important;align-items:center;gap:7px;font-size:13px!important;font-weight:500;color:var(--ink-2)!important;
+  background:transparent!important;border:0!important;padding:0!important;white-space:nowrap}
+:root[data-skin="b"] .rw-status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ink-4);flex:none}
+:root[data-skin="b"] .rw-status[data-tone="ok"]::before,:root[data-skin="b"] .mv-st2.is-ok::before{background:#2F7A55}
+:root[data-skin="b"] .rw-status[data-tone="warn"]::before{background:#B7791F}
+:root[data-skin="b"] .rw-status[data-tone="err"]::before,:root[data-skin="b"] .rw-status[data-tone="bad"]::before,:root[data-skin="b"] .mv-st2.is-err::before{background:var(--zhu)}
+:root[data-skin="b"] .rw-status[data-st="run"]::before,:root[data-skin="b"] .mv-st2.is-run::before{background:#4A57C6;animation:b-breathe 1.6s ease-in-out infinite}
+:root[data-skin="b"] .rw-status[data-st="queue"]::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink-4)}
+@keyframes b-breathe{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* 串珠进度：完成墨、失败朱、剩余发丝。 */
+.b-prog{display:flex;align-items:center;gap:10px;min-width:0}
+.b-bar{position:relative;display:flex;flex:1;min-width:64px;height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.b-bar>i{display:block;height:100%;flex:none}
+.b-bar>i.ok{background:var(--acc)}
+.b-bar>i.err{background:var(--zhu)}
+.b-bar>i+i{margin-left:1.5px}
+.b-prog .b-pct{font:500 12px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--ink-3);min-width:3.2em;text-align:right}
+:root[data-skin="b"] #view td.b-prog-td{width:180px}
+
+/* 批量详情的概览：四个读数 + 整宽分段条 */
+:root[data-skin="b"] #view .rw-panel dl.b-kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important}
+:root[data-skin="b"] #view .rw-panel>.rw-btn:not(.link){width:auto!important;align-self:flex-start;padding:7px 16px!important}
+:root[data-skin="b"] #view .rw-panel>dl:not(.b-kpis){margin:0 0 18px!important;row-gap:6px}
+.b-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:2px 0 18px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden}
+.b-kpi{padding:14px 16px;background:var(--surface)}
+.b-kpi+.b-kpi{border-left:1px solid var(--line-2)}
+.b-kpi dt{font-size:12px;color:var(--ink-4);margin:0 0 6px!important;font-weight:500}
+.b-kpi dd{margin:0!important;font:600 26px/1.1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
+.b-kpi dd small{font-size:13px;font-weight:500;color:var(--ink-4);margin-left:3px;letter-spacing:0}
+.b-kpi.is-err dd{color:var(--zhu)}
+.b-kpi.is-zero dd{color:var(--ink-4)}
+:root[data-skin="b"] #view .rw-panel progress.b-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+:root[data-skin="b"] #view .rw-panel .b-prog.is-wide{margin:4px 0 14px}
+:root[data-skin="b"] #view .rw-panel .b-prog.is-wide .b-bar{height:8px}
+@media(max-width:860px){:root[data-skin="b"] #view .rw-panel dl.b-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.b-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.b-kpi:nth-child(3){border-left:0}.b-kpi:nth-child(n+3){border-top:1px solid var(--line-2)}}
+
+/* ── 5 新对话：串珠环主视觉 ─────────────────────────────── */
+:root[data-skin="b"] .rw-home::before{background:none!important;opacity:1!important;mask-image:none!important;-webkit-mask-image:none!important}
+:root[data-skin="b"] .rw-home{position:relative;isolation:isolate}
+/* 微孔板点阵：一张 96 孔板的格距，从环心向外淡出 */
+:root[data-skin="b"] .rw-home::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(20,21,25,.16) 1px,transparent 1.3px);
+  background-size:22px 22px;background-position:center -6px;
+  -webkit-mask-image:radial-gradient(52% 46% at 50% 24%,#000 0%,rgba(0,0,0,.45) 45%,transparent 100%);
+          mask-image:radial-gradient(52% 46% at 50% 24%,#000 0%,rgba(0,0,0,.45) 45%,transparent 100%);
+}
+:root[data-skin="b"][data-theme="dark"] .rw-home::after{background-image:radial-gradient(circle,rgba(255,255,255,.14) 1px,transparent 1.3px)}
+.b-orbit{display:block;width:168px;height:168px;margin:0 auto 18px;color:var(--ink);overflow:visible}
+.b-orbit .o-tick{stroke:var(--ink-4);stroke-width:1;opacity:.35}
+.b-orbit .o-tick.is-major{opacity:.75;stroke-width:1.2}
+.b-orbit .o-bead{fill:var(--acc)}
+.b-orbit .o-free{fill:var(--zhu)}
+.b-orbit .o-halo{fill:none;stroke:var(--zhu);stroke-width:1;opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .b-orbit .o-bead,.b-orbit .o-free{transform-box:fill-box;transform-origin:center;animation:b-bead .5s var(--b-ease) both}
+  .b-orbit .o-tick{animation:b-fade .6s ease both}
+  .b-orbit .o-halo{transform-box:fill-box;transform-origin:center;animation:b-halo 1.6s ease-out both}
+}
+@keyframes b-bead{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes b-fade{from{opacity:0}}
+@keyframes b-halo{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.2);opacity:0}}
+
+:root[data-skin="b"] .rw-home .start-greeting h1{
+  font-size:30px!important;font-weight:600!important;letter-spacing:-.015em;color:var(--ink)!important;margin:0 0 22px!important}
+:root[data-skin="b"] .rw-home .b-sub{margin:0 0 22px;text-align:center;color:var(--ink-3);font-size:14px}
+
+/* 场景：分段控件 */
+:root[data-skin="b"] .rw-home .start-scenes{
+  display:flex!important;width:fit-content;margin:0 auto clamp(22px,4vh,40px)!important;gap:2px!important;padding:3px!important;background:var(--surface-2)!important;
+  border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--b-sh-1)!important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+:root[data-skin="b"][data-theme="dark"] .rw-home .start-scenes{background:rgba(255,255,255,.04)!important}
+:root[data-skin="b"] .rw-home .start-scenes button{
+  border:0!important;background:transparent!important;box-shadow:none!important;border-radius:9px!important;
+  color:var(--ink-3)!important;font-weight:500!important;padding:7px 14px!important;transition:background .15s,color .15s}
+:root[data-skin="b"] .rw-home .start-scenes button:hover{color:var(--ink)!important}
+:root[data-skin="b"] .rw-home .start-scenes button:is([aria-pressed="true"],[aria-selected="true"],.on,.is-on,.active){
+  background:var(--surface)!important;color:var(--ink)!important;font-weight:600!important;box-shadow:var(--b-sh-1)!important;outline:1px solid var(--line);outline-offset:-1px}
+:root[data-skin="b"] .rw-home .start-scenes button:is([aria-pressed="true"],[aria-selected="true"],.on,.is-on,.active) svg{color:var(--acc)!important}
+
+/* 工具快捷：发丝边胶囊 */
+:root[data-skin="b"] .rw-home .start-row:not(.start-prompts) button{
+  border:1px solid var(--line)!important;background:var(--surface)!important;border-radius:999px!important;
+  color:var(--ink-2)!important;font-weight:500!important;padding:6px 13px!important;box-shadow:var(--b-sh-1)!important;
+  transition:border-color .15s,transform .15s var(--b-ease)}
+:root[data-skin="b"] .rw-home .start-row:not(.start-prompts) button:hover{border-color:var(--ink-4)!important;color:var(--ink)!important;transform:translateY(-1px)}
+:root[data-skin="b"] .rw-home .start-prompts button{
+  color:var(--ink-3)!important;background:transparent!important;border:0!important;text-decoration:underline;
+  text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:1.5px;font-weight:500!important}
+:root[data-skin="b"] .rw-home .start-prompts button:hover{color:var(--ink)!important;text-decoration-color:var(--ink)}
+
+/* ── 6 输入框（新对话和对话页同一只） ───────────────────── */
+:root[data-skin="b"] .research-composer{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+:root[data-skin="b"] .research-composer .ask,:root[data-skin="b"] .chat-ask .ask{
+  background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:18px!important;
+  box-shadow:var(--b-sh-float)!important;transition:border-color .2s,box-shadow .2s}
+:root[data-skin="b"] .research-composer .ask:focus-within,:root[data-skin="b"] .chat-ask .ask:focus-within{
+  border-color:var(--acc-line)!important;box-shadow:0 0 0 4px var(--acc-soft),var(--b-sh-float)!important}
+:root[data-skin="b"] .ask-t{font-size:15px!important;line-height:1.6!important;color:var(--ink)!important;background:transparent!important}
+:root[data-skin="b"] .ask-t::placeholder{color:var(--ink-4)!important;opacity:1}
+:root[data-skin="b"] .ask-bar .ctl-ic,:root[data-skin="b"] .ask-bar .research-upload{
+  border:1px solid var(--line)!important;border-radius:var(--b-r-ctl)!important;background:var(--surface)!important;color:var(--ink-3)!important}
+:root[data-skin="b"] .ask-bar .ctl-ic:hover{color:var(--ink)!important;border-color:var(--ink-4)!important}
+:root[data-skin="b"] .ask-bar .ctl-sel,:root[data-skin="b"] .ask-bar .ctl-dd{border-radius:var(--b-r-ctl)!important;border-color:var(--line)!important;background:var(--surface)!important}
+/* 发送：靛蓝圆钮 */
+:root[data-skin="b"] .ask-bar :is(.ctl-go,.send,.ask-send,button[aria-label*="发送"]){
+  width:36px!important;height:36px!important;min-width:36px;border-radius:50%!important;padding:0!important;
+  background:var(--acc)!important;color:#fff!important;border:0!important;
+  box-shadow:var(--b-sh-1)!important;
+  transition:transform .15s var(--b-ease),background .15s}
+:root[data-skin="b"] .ask-bar :is(.ctl-go,.send,.ask-send,button[aria-label*="发送"]):hover:not(:disabled){transform:translateY(-1px);background:var(--acc-2)!important}
+:root[data-skin="b"] .ask-bar :is(.ctl-go,.send,.ask-send,button[aria-label*="发送"]):disabled{background:var(--surface-3)!important;color:var(--ink-4)!important;box-shadow:none!important}
+
+/* ── 7 对话流 ───────────────────────────────────────────── */
+:root[data-skin="b"] .turn-me .turn-b{
+  background:var(--acc-soft)!important;color:var(--ink)!important;border:1px solid var(--acc-line)!important;
+  border-radius:18px 18px 6px 18px!important;padding:12px 16px!important;box-shadow:none}
+:root[data-skin="b"] .turn-me .turn-b :is(a,strong,span,p){color:inherit!important}
+:root[data-skin="b"] .turn-ai .turn-p{color:var(--ink)!important}
+:root[data-skin="b"] .turn-ai .turn-p strong{color:var(--ink)}
+:root[data-skin="b"] .chat .cot{border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important}
+:root[data-skin="b"] .chat .kard{border:1px solid var(--line)!important;border-radius:var(--b-r-card)!important;background:var(--surface)!important;box-shadow:var(--b-sh-1)!important}
+:root[data-skin="b"] .reply-actions button{border-radius:8px!important;color:var(--ink-4)!important}
+:root[data-skin="b"] .reply-actions button:hover{background:var(--surface-2)!important;color:var(--ink)!important}
+:root[data-skin="b"] .rw-chat-title strong{font-weight:600;color:var(--ink)!important;font-size:15px!important}
+/* 对话页底部输入区：纸色渐隐，正文从它下面过去时不突兀 */
+:root[data-skin="b"] .page.chat .chat-ask{background:linear-gradient(to bottom,transparent,var(--paper) 28%)!important;padding-top:18px}
+
+/* 加载：三颗由大到小的珠依次亮 */
+.b-beads{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.b-beads i{display:block;border-radius:50%;background:var(--acc);opacity:.25}
+.b-beads i:nth-child(1){width:7px;height:7px}
+.b-beads i:nth-child(2){width:5.5px;height:5.5px}
+.b-beads i:nth-child(3){width:4px;height:4px}
+@media (prefers-reduced-motion:no-preference){.b-beads i{animation:b-pulse 1.2s ease-in-out infinite}
+.b-beads i:nth-child(2){animation-delay:.15s}.b-beads i:nth-child(3){animation-delay:.3s}}
+@keyframes b-pulse{0%,100%{opacity:.25}40%{opacity:1}}
+
+/* ── 8 工具卡：身份色只上在图标块 ───────────────────────── */
+:root[data-skin="b"] #view .rw-tool-groups h2,:root[data-skin="b"] #view .rw-tool-groups h3{
+  display:flex;align-items:center;gap:10px;font-size:15px!important;font-weight:600;color:var(--ink)!important}
+:root[data-skin="b"] #view .rw-tool-groups :is(h2,h3)[data-line]::before{
+  content:"";width:8px;height:8px;border-radius:50%;background:var(--b-line,var(--ink-4));flex:none}
+:root[data-skin="b"] #view .rw-tool-card{
+  position:relative;padding:20px 20px 16px!important;border-radius:16px!important;
+  display:flex!important;flex-direction:column!important;height:auto!important;min-height:15rem;
+  transition:border-color .2s,box-shadow .25s var(--b-ease),transform .25s var(--b-ease)}
+:root[data-skin="b"] #view .rw-tool-card:hover{border-color:var(--dry-dim)!important;box-shadow:var(--b-sh-float)!important;transform:translateY(-2px)}
+:root[data-skin="b"] #view .rw-tool-card .rw-tool-tile{float:none!important;margin:0 0 16px!important}
+:root[data-skin="b"] #view .rw-tool-card>div{flex:1 1 auto}
+:root[data-skin="b"] #view .rw-tool-card .tool-bilingual{font-family:var(--sans);font-size:17px;color:var(--ink)!important;letter-spacing:-.005em}
+:root[data-skin="b"] #view .rw-tool-card .tool-bilingual small{font-family:var(--num);font-size:12px;color:var(--ink-4)!important;margin-top:3px;letter-spacing:.01em;opacity:1}
+:root[data-skin="b"] #view .rw-tool-card p{font-size:13.5px!important;margin:10px 0 0!important;color:var(--ink-3)!important}
+:root[data-skin="b"] #view .rw-tool-card .rw-tool-foot .rw-btn{padding:6px 14px!important;font-size:13px!important}
+:root[data-skin="b"] #view .rw-tool-tile{
+  width:44px!important;height:44px!important;border-radius:12px!important;display:grid!important;place-items:center;
+  background:color-mix(in srgb,var(--b-line,var(--ink)) 10%,var(--surface))!important;
+  color:var(--b-line,var(--ink))!important;border:1px solid color-mix(in srgb,var(--b-line,var(--ink)) 18%,transparent)!important}
+:root[data-skin="b"] #view .rw-tool-tile svg{width:22px;height:22px}
+:root[data-skin="b"] #view .rw-tool-card h3,:root[data-skin="b"] #view .rw-tool-card h2{font-size:17px!important;font-weight:600!important;letter-spacing:-.005em}
+:root[data-skin="b"] #view .rw-tool-card .rw-discipline{font-size:12px!important;color:var(--ink-4)!important;font-weight:500}
+:root[data-skin="b"] #view .rw-tool-foot{margin-top:16px!important;padding-top:14px;border-top:1px solid var(--line-2)}
+:root[data-skin="b"] #view [data-line="gene"]{--b-line:var(--m-gene)}
+:root[data-skin="b"] #view [data-line="brain"]{--b-line:var(--m-brain)}
+:root[data-skin="b"] #view [data-line="virome"]{--b-line:var(--m-virome)}
+:root[data-skin="b"] #view [data-line="protein"]{--b-line:var(--m-protein)}
+:root[data-skin="b"] #view [data-line="vcell"]{--b-line:var(--m-vcell)}
+:root[data-skin="b"] #view [data-line="general"]{--b-line:var(--ink-2)}
+
+/* ── 9 榜单：名次珠 ─────────────────────────────────────── */
+.b-rank{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;font:600 13px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.b-rank i{display:block;border-radius:50%;background:var(--acc)}
+.b-rank.r1 i{width:10px;height:10px}.b-rank.r2 i{width:8px;height:8px;opacity:.8}.b-rank.r3 i{width:6px;height:6px;opacity:.6}
+.b-rank.r1,.b-rank.r2,.b-rank.r3{color:var(--ink)}
+.b-meanbar{display:inline-flex;align-items:center;gap:10px;justify-content:flex-end;width:100%}
+.b-meanbar .b-bar{max-width:120px;height:4px}
+.b-meanbar .b-bar>i{background:var(--m-vcell)}
+
+/* ── 10 浮层：菜单、弹窗、搜索 ─────────────────────────── */
+:root[data-skin="b"] .menu{border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--b-sh-pop)!important;background:var(--surface)!important;padding:5px!important}
+:root[data-skin="b"] .menu-i{border-radius:8px!important}
+:root[data-skin="b"] .menu-i:hover,:root[data-skin="b"] .menu-i:focus-visible{background:var(--surface-2)!important;color:var(--ink)!important}
+:root[data-skin="b"] :is(dialog:not(.gs-dlg),.rw-dialog,#dlg){border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--b-sh-pop)!important}
+:root[data-skin="b"] :is(dialog,.rw-dialog)::backdrop{background:rgba(16,15,22,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+:root[data-skin="b"] :is(.gs-panel,.gs-box,#gs .gs-card){border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--b-sh-pop)!important}
+:root[data-skin="b"] :is(.gs-item,.gs-i,.gs-row)[aria-selected="true"]{background:var(--surface-2)!important}
+
+/* ── 11 设置 ───────────────────────────────────────────── */
+:root[data-skin="b"] .settings-menu{border-color:var(--line)!important}
+:root[data-skin="b"] .settings-menu :is(a,button){border-radius:var(--b-r-ctl)!important;color:var(--ink-3)!important;font-weight:500}
+:root[data-skin="b"] .settings-menu :is(a,button):hover{color:var(--ink)!important;background:var(--surface-2)!important}
+:root[data-skin="b"] .settings-menu :is(a,button):is(.on,[aria-current],.active){background:var(--surface)!important;color:var(--ink)!important;font-weight:600;border:1px solid var(--line)!important;box-shadow:var(--b-sh-1)!important}
+:root[data-skin="b"] .me-av{background:var(--acc-soft)!important;color:var(--acc-ink)!important;box-shadow:none;outline:1px solid var(--line);outline-offset:4px}
+:root[data-skin="b"] .me-ic{background:var(--surface-2)!important;border-radius:9px!important;color:var(--ink-3)!important}
+:root[data-skin="b"] :is(.seg,.segmented) :is(button,label){border-radius:8px!important}
+
+/* ── 12 全局细节 ───────────────────────────────────────── */
+:root[data-skin="b"] :focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px!important}
+/* 输入框内的 textarea：焦点由外层整只框表达，不再自带一圈 */
+:root[data-skin="b"] #view .ask textarea:focus-visible{outline:0!important}
+:root[data-skin="b"] #view *{scrollbar-color:var(--dry-dim) transparent;scrollbar-width:thin}
+@media (prefers-reduced-motion:no-preference){
+  :root[data-skin="b"] #view .page.enter{animation:b-enter .32s var(--b-ease) both}
+}
+@keyframes b-enter{from{opacity:0;transform:translateY(4px)}}
+
+/* ── 13 第一轮截图后修的 ───────────────────────────────── */
+:root[data-skin="b"] #view .rw-tool-foot{align-self:stretch;width:100%}
+:root[data-skin="b"] #view .rw-tool-card .rw-tool-tile{margin-bottom:14px!important}
+:root[data-skin="b"] #view .rw-tool-groups{margin-top:28px}
+:root[data-skin="b"] #view .rw-tool-groups>section+section{margin-top:8px}
+:root[data-skin="b"] #view .rw-panel>h2:first-child{margin-bottom:8px!important}
+/* #app 自带 surface-2 底，纸色被它盖住，设置页的吸顶页头就成了一条更亮的带 */
+:root[data-skin="b"] #app{background:var(--paper)!important}
+:root[data-skin="b"] #view .me-av{background:var(--acc-soft)!important;color:var(--acc-ink)!important;box-shadow:none!important;outline:1px solid var(--line);outline-offset:4px}
+
+/* 数据集种类是多选开关，不是单选分段：开的实底、关的虚边 */
+:root[data-skin="b"] #view .ds-kinds{background:transparent;border:0;padding:0;gap:6px}
+:root[data-skin="b"] #view .ds-kind{border:1px dashed var(--dry-dim)!important;border-radius:999px!important;padding:5px 12px!important;color:var(--ink-3)!important}
+:root[data-skin="b"] #view .ds-kind.on{border:1px solid var(--acc-line)!important;background:var(--acc-soft)!important;color:var(--acc-ink)!important;box-shadow:none!important}
+:root[data-skin="b"] #view .ds-kind.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:1px}
+
+/* 单选分段（榜单四类任务、工具详情的示例页签） */
+:root[data-skin="b"] #view .dataset-sections[role="tablist"]{display:inline-flex;gap:2px;padding:3px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:11px;margin-bottom:18px}
+:root[data-skin="b"] #view .dataset-sections[role="tablist"]>button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:8px!important;color:var(--ink-3)!important;font-weight:500!important;padding:6px 14px!important;transition:background .15s,color .15s}
+:root[data-skin="b"] #view .dataset-sections[role="tablist"]>button:hover{color:var(--ink)!important}
+:root[data-skin="b"] #view .dataset-sections[role="tablist"]>button[aria-selected="true"]{background:var(--surface)!important;color:var(--ink)!important;font-weight:600!important;box-shadow:var(--b-sh-1)!important}
+:root[data-skin="b"] #view .td-scene-switch{display:inline-flex!important;gap:2px!important;padding:3px!important;background:var(--surface-2)!important;border:1px solid var(--line-2)!important;border-radius:11px!important;box-shadow:none!important}
+:root[data-skin="b"] #view .td-scene-switch>button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:8px!important;color:var(--ink-3)!important;font-weight:500!important;padding:6px 14px!important}
+:root[data-skin="b"] #view .td-scene-switch>button:hover{color:var(--ink)!important}
+:root[data-skin="b"] #view .td-scene-switch>button[aria-pressed="true"]{background:var(--surface)!important;color:var(--ink)!important;font-weight:600!important;box-shadow:var(--b-sh-1)!important}
+:root[data-skin="b"] #view .skin-try{border:1px solid var(--line)!important;box-shadow:none!important;background:var(--surface)!important;border-radius:999px!important;color:var(--ink-2)!important;padding:4px 12px!important;font-weight:500}
+:root[data-skin="b"] #view .skin-try:hover{border-color:var(--ink-4)!important;color:var(--ink)!important}
+:root[data-skin="b"] #view .td-icon{width:56px!important;height:56px!important;border-radius:16px!important;display:grid!important;place-items:center;
+  background:color-mix(in srgb,var(--b-line,var(--ink)) 10%,var(--surface))!important;color:var(--b-line,var(--ink))!important;
+  border:1px solid color-mix(in srgb,var(--b-line,var(--ink)) 18%,transparent)!important}
+:root[data-skin="b"] #view .td-hero h1{font-size:28px!important;font-weight:600!important;letter-spacing:-.012em}
+:root[data-skin="b"] #view .td-hero p{font-family:var(--num);color:var(--ink-4)!important;font-size:13px}
+:root[data-skin="b"] #view .td-hero small{display:inline-flex!important;align-items:center;gap:6px;background:transparent!important;border:0!important;padding:0!important;color:var(--ink-3)!important;font-size:12.5px;font-weight:500}
+:root[data-skin="b"] #view .td-hero small::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--b-line,var(--ink-4))}
+:root[data-skin="b"] #view .td-photo img{border-radius:14px!important;box-shadow:var(--b-sh-1)}
+:root[data-skin="b"] #view .td-chat-source{color:inherit!important;opacity:.7}
+/* 运行记录「已完成 / 总数」那一格也挂一根细条 */
+:root[data-skin="b"] #view td .b-prog.is-inline{margin-top:7px;max-width:140px}
+:root[data-skin="b"] #view td .b-prog.is-inline .b-bar{height:4px}
+/* 对话路由下 #view 被写死成 #F7F8FA（深色里也是），纸色和深色都被它盖住 */
+:root[data-skin="b"] #view,:root[data-skin="b"] #view:has(.rw-home){background:transparent!important}
+/* 搜索面板：输入框就是面板本身的焦点，不再套一圈墨框 */
+:root[data-skin="b"] #gs-dlg .gs-input:focus-visible,:root[data-skin="b"] #gs-dlg .gs-input:focus{outline:0!important;box-shadow:none!important}
+:root[data-skin="b"] .gs-dlg::backdrop{background:rgba(16,15,22,.36);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+:root[data-skin="b"] .gs-bar{height:56px!important;font-size:16px}
+:root[data-skin="b"] .gs-row.is-on{background:var(--surface-2)!important}
+:root[data-skin="b"] .gs-row.is-on .gs-ic{color:var(--ink)!important}
+:root[data-skin="b"] .gs-group{color:var(--ink-4)!important;font-weight:500!important}
+/* visual-converge 用 #view 前缀加 !important 给外层也画了框和圆角，内层 .ask-b 白底直角盖住了圆角 */
+:root[data-skin="b"] #view .research-composer{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important}
+:root[data-skin="b"] #view .ask{border-radius:18px!important}
+:root[data-skin="b"] #view .ask-b{background:transparent!important;border-radius:inherit!important}
+:root[data-skin="b"] .gs-bar{border-bottom-color:var(--line-2)!important}
+:root[data-skin="b"] .gs-enter{color:var(--ink-4)!important}
+:root[data-skin="b"] .ask-bar .rw-picker-toggle{border:1px solid var(--line)!important;border-radius:var(--b-r-ctl)!important;background:var(--surface)!important;color:var(--ink-3)!important;box-shadow:none!important}
+:root[data-skin="b"] .ask-bar .rw-picker-toggle:hover,:root[data-skin="b"] .ask-bar .rw-picker-toggle[aria-expanded="true"]{color:var(--ink)!important;border-color:var(--ink-4)!important}
+:root[data-skin="b"] #rw-tool-choices{border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:var(--b-sh-pop)!important;background:var(--surface)!important;padding:6px!important}
+:root[data-skin="b"] #rw-tool-choices>button{border-radius:8px!important;color:var(--ink-2)!important;background:transparent!important;border:0!important}
+:root[data-skin="b"] #rw-tool-choices>button:hover{background:var(--surface-2)!important;color:var(--ink)!important}
+:root[data-skin="b"] #rw-tool-choices>button[aria-pressed="true"]{color:var(--ink)!important;font-weight:600;background:var(--surface-2)!important}
+/* 菜单与弹层里的焦点环收到内侧，不撑出项外 */
+:root[data-skin="b"] :is(.menu,#rw-tool-choices,.gs-box,.settings-menu) :focus-visible{outline-width:1.5px!important;outline-offset:-2px!important}
+/* 长文件名（下划线连写、没有空格）在名称列里撑出单元格；允许在任意处折行 */
+:root[data-skin="b"] #view .rw-table td:first-child,:root[data-skin="b"] #view .rw-table td:nth-child(2):has(input[type="checkbox"])~td:nth-child(2){overflow-wrap:anywhere}
+:root[data-skin="b"] #view .rw-table td:has(>input[type="checkbox"])+td{overflow-wrap:anywhere}
+
+/* 空输入时发送钮降成浅色：一眼看出「现在还发不出去」（带了附件引用时照常可发） */
+:root[data-skin="b"] .ask:has(#ask:placeholder-shown):not(:has(.rw-refs>*)) .ask-bar :is(.ctl-go,button[aria-label*="发送"]){background:var(--surface-3)!important;color:var(--ink-4)!important;box-shadow:none!important}
+/* 状态：失败的 tone 在源码里叫 error */
+:root[data-skin="b"] .rw-status[data-tone="error"]::before{background:var(--zhu)}
+:root[data-skin="b"] .rw-status[data-st="run"]::before{background:var(--acc)}
+/* 运行详情统计图：源码里写死的蓝/玫红，接到靛蓝与朱 */
+:root[data-skin="b"] #view svg [fill="#526690"]{fill:var(--acc)}
+:root[data-skin="b"] #view svg [fill="#a74858"]{fill:var(--zhu)}
+/* 空输入的发送钮：不画任何外圈，免得像焦点环 */
+:root[data-skin="b"] .ask:has(#ask:placeholder-shown):not(:has(.rw-refs>*)) .ask-bar :is(.ctl-go,button[aria-label*="发送"]){outline:0;border:0!important}
+/* 弹窗（挂在 body 上，不在 #view 里）：按钮、输入与工作区同一套 */
+:root[data-skin="b"] .rw-dialog{padding:24px!important}
+:root[data-skin="b"] .rw-dialog h2{font-size:18px;font-weight:600;letter-spacing:-.005em}
+:root[data-skin="b"] .rw-dialog .rw-btn{border:1px solid var(--line)!important;background:var(--surface)!important;color:var(--ink)!important;border-radius:var(--b-r-ctl)!important;padding:7px 16px!important;font-weight:500;box-shadow:var(--b-sh-1)!important}
+:root[data-skin="b"] .rw-dialog .rw-btn.primary{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:550}
+:root[data-skin="b"] .rw-dialog .rw-btn.primary:hover{background:var(--acc-2)!important}
+:root[data-skin="b"] .rw-dialog :is(input,select,textarea){border:1px solid var(--line)!important;border-radius:var(--b-r-ctl)!important;background:var(--surface)!important;min-height:34px}
+:root[data-skin="b"] .rw-dialog :is(input,select,textarea):focus{border-color:var(--acc)!important;box-shadow:0 0 0 4px var(--acc-soft)!important;outline:0!important}
+:root[data-skin="b"] .rw-dialog .rw-field>span{font-size:12.5px;color:var(--ink-3);font-weight:500}
+/* 深色（仅在设置里明确选择时）：说明文字提一档 */
+:root[data-skin="b"][data-theme="dark"] #view .rw-hint{color:var(--ink-3)!important}
+/* #dlg（系统确认框）也挂在 body 上：主按钮同样走靛蓝 */
+:root[data-skin="b"] :is(dialog,#dlg) .btn-pri{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+:root[data-skin="b"] :is(dialog,#dlg) .btn-pri:hover{background:var(--acc-2)!important}
+/* 深色下靛蓝提亮了，白字压不住，改深字 */
+:root[data-skin="b"][data-theme="dark"] :is(#view,dialog,#dlg) :is(.rw-btn.primary,.btn-pri,.ctl-go,.rw-btn-primary),
+:root[data-skin="b"][data-theme="dark"] .ask-bar :is(.ctl-go,button[aria-label*="发送"]){color:#12132A!important}
+/* 批量操作栏：选中不是出错，不用朱底；用靛蓝浅底，和「当前选择」同一个意思 */
+:root[data-skin="b"] #view .rw-bulk:not(.is-idle){background:var(--acc-soft)!important;border:1px solid var(--acc-line)!important;border-radius:12px!important;color:var(--acc-ink)!important}
+:root[data-skin="b"] #view .rw-bulk:not(.is-idle) .rw-btn{background:var(--surface)!important}
+:root[data-skin="b"] #view .rw-bulk>span:first-child{color:var(--acc-ink)!important}

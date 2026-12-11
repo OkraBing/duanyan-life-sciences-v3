@@ -88,7 +88,13 @@ function installConversationPreview(){
   document.addEventListener('pointerdown',e=>{if(!tip.contains(e.target))close();},true);
   document.addEventListener('click',e=>{if(!tip.contains(e.target))close();},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape' && anchor)close();});
-  document.addEventListener('scroll',e=>{if(e.target!==tip)close();},true);
+  /* 键盘把焦点移到列表外的一条时，浏览器会先滚动侧栏——这次滚动不该把刚打开的预览关掉，
+     跟着那一条重新定位即可。其余滚动照旧关闭。 */
+  document.addEventListener('scroll',e=>{
+    if(e.target===tip)return;
+    if(anchor&&document.activeElement===anchor&&e.target.contains?.(anchor)){show(anchor);return;}
+    close();
+  },true);
   window.addEventListener('resize',close);
   new MutationObserver(()=>{if(anchor&&!anchor.isConnected)close();}).observe(side,{childList:true,subtree:true});
 }
