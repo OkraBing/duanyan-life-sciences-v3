@@ -1,0 +1,962 @@
+<title>脑机理与暗病毒任务类型</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 实验记录本：左边窄栏是属性刻度，右边是任务与可展开的依据。颜色沿用端砚已定稿的墨砚 token。 */
+:root{
+  --paper:#F8F9FA; --surface:#FFFFFF; --ink:#171A1F; --ink-2:#3C434E;
+  --ink-3:#5A6272; --ink-4:#626B78; --line:#DFE2E6; --line-2:#ECEEF1;
+  --dry:#3B5F9B; --dry-soft:rgba(59,95,155,.08);
+  --brain:#8A6A3E; --virome:#8C4A5C; --zhu:#A33B32;
+  --sans:Inter,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"IBM Plex Mono","SF Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#15171A; --surface:#1C1F23; --ink:#E8EAED; --ink-2:#C3C8CF;
+  --ink-3:#9AA2AD; --ink-4:#8B939E; --line:#2E3338; --line-2:#262A2E;
+  --dry:#7FA0D8; --dry-soft:rgba(127,160,216,.12);
+  --brain:#C2A070; --virome:#C98496; --zhu:#D97B72;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#15171A; --surface:#1C1F23; --ink:#E8EAED; --ink-2:#C3C8CF;
+  --ink-3:#9AA2AD; --ink-4:#8B939E; --line:#2E3338; --line-2:#262A2E;
+  --dry:#7FA0D8; --dry-soft:rgba(127,160,216,.12);
+  --brain:#C2A070; --virome:#C98496; --zhu:#D97B72;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:15px;line-height:1.68;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:48px 72px}
+h1{font-size:clamp(26px,4.4vw,36px);line-height:1.24;margin:0 0 10px;
+  font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+.sub{color:var(--ink-3);margin:0 0 4px;max-width:62ch}
+.meta{font-family:var(--mono);font-size:12px;color:var(--ink-4);margin:18px 0 0;
+  padding-top:14px;border-top:1px solid var(--line)}
+h2{font-size:19px;font-weight:600;margin:52px 0 6px;letter-spacing:-.01em}
+h2 .zh{color:var(--ink-4);font-weight:400;font-size:14px;margin-left:8px;
+  font-family:var(--mono)}
+h3{font-size:15px;font-weight:600;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{color:var(--ink-2);margin-bottom:20px;max-width:68ch}
+code{font-family:var(--mono);font-size:.88em}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* 判据总则 */
+.rules{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:3px;overflow:hidden;margin:18px 0 8px}
+.rule{background:var(--surface);padding:14px 16px}
+.rule b{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.rule p{margin:0;font-size:13.5px;color:var(--ink-3);line-height:1.62;max-width:none}
+.rule p+p{margin-top:6px}
+@media(min-width:720px){.rules{grid-template-columns:repeat(3,1fr)}}
+
+/* 任务表 */
+.sec{margin-top:10px;border-top:2px solid var(--accent,var(--line))}
+.sec[data-line="brain"]{--accent:var(--brain)}
+.sec[data-line="virome"]{--accent:var(--virome)}
+.thead,.task>summary{display:grid;align-items:baseline;gap:10px;
+  grid-template-columns:1fr;padding:11px 2px}
+@media(min-width:720px){
+  .thead,.task>summary{grid-template-columns:1fr 86px 92px 118px}
+}
+.thead{font-family:var(--mono);font-size:11.5px;color:var(--ink-4);
+  border-bottom:1px solid var(--line);padding-bottom:8px;display:none}
+@media(min-width:720px){.thead{display:grid}}
+.task{border-bottom:1px solid var(--line-2)}
+.task>summary{cursor:pointer;list-style:none;padding-block:13px}
+.task>summary::-webkit-details-marker{display:none}
+.task>summary:focus-visible{outline:2px solid var(--dry);outline-offset:2px;border-radius:2px}
+.task:hover>summary .tn{color:var(--dry)}
+.tn{font-weight:500;display:flex;gap:8px;align-items:baseline;min-width:0}
+.tn .ch{flex:none;width:9px;color:var(--ink-4);font-family:var(--mono);
+  font-size:11px;transition:transform .14s ease;transform-origin:45% 55%}
+.task[open] .tn .ch{transform:rotate(90deg)}
+.tn .txt{min-width:0}
+.tn small{display:block;font-weight:400;font-size:12.5px;color:var(--ink-4);
+  font-family:var(--mono);margin-top:1px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+@media(min-width:720px){.tags{display:contents}}
+.g{font-size:12px;white-space:nowrap}
+/* 频次：只有字，靠深浅分；一次性是深的，可重复是浅的 */
+.g1{font-family:var(--mono);color:var(--ink-4)}
+.g1.on{color:var(--ink-2)}
+/* 中断代价：能停的给墨蓝描边，不能停的只给灰字 */
+.g2{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid transparent;
+  color:var(--ink-3)}
+.g2.yes{border-color:var(--dry);color:var(--dry);background:var(--dry-soft)}
+.g2.no{border-color:var(--line);background:var(--line-2);color:var(--ink-3)}
+/* 等待：方点的数量就是量级 */
+.g3{font-family:var(--mono);color:var(--ink-3);display:inline-flex;gap:5px;align-items:center}
+.g3 i{display:inline-flex;gap:2px}
+.g3 i s{width:4px;height:4px;background:currentColor;display:block;
+  text-decoration:none;opacity:.3}
+.g3 i s.f{opacity:1}
+.g3.heavy{color:var(--accent,var(--ink-2));font-weight:500}
+.g3.ext{color:var(--zhu);font-weight:500}
+
+/* 展开区 */
+.body{padding:2px 2px 22px;display:grid;gap:18px}
+@media(min-width:860px){.body{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px}}
+.body h4{margin:0 0 6px;font-size:11.5px;font-family:var(--mono);
+  font-weight:500;color:var(--ink-4);letter-spacing:.04em}
+.body p{font-size:14px;color:var(--ink-2);margin:0 0 9px;max-width:none}
+.body p:last-child{margin-bottom:0}
+.src{border-left:2px solid var(--line);padding:0 0 0 12px;margin-bottom:12px}
+.src:last-child{margin-bottom:0}
+.loc{display:block;font-family:var(--mono);font-size:11.5px;color:var(--dry);
+  margin-bottom:5px;word-break:break-all}
+.src pre{margin:0;font-family:var(--mono);font-size:11.5px;line-height:1.6;
+  color:var(--ink-2);background:var(--line-2);padding:8px 10px;border-radius:3px;
+  overflow-x:auto;white-space:pre}
+.src .note{font-size:12.5px;color:var(--ink-4);margin:6px 0 0}
+.tag-real,.tag-demo{font-family:var(--mono);font-size:10.5px;padding:0 5px;
+  border:1px solid currentColor;border-radius:2px;margin-right:5px;white-space:nowrap}
+.tag-real{color:var(--ink-4)}
+.tag-demo{color:var(--zhu)}
+
+/* 汇总 */
+.lists{display:grid;gap:16px;margin:16px 0 0}
+@media(min-width:760px){.lists{grid-template-columns:repeat(3,1fr)}}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:3px;
+  padding:16px 18px}
+.list h3{margin:0 0 4px;font-size:14.5px}
+.list .cnt{font-family:var(--mono);font-size:11.5px;color:var(--ink-4);
+  display:block;margin-bottom:10px}
+.list ul{margin:0;padding-left:16px;font-size:13.5px;color:var(--ink-2);line-height:1.72}
+.list li{margin-bottom:3px}
+.list li b{font-weight:500;color:var(--ink)}
+.gap{background:var(--surface);border:1px solid var(--line);border-left:2px solid var(--zhu);
+  border-radius:0 3px 3px 0;padding:16px 18px;margin:16px 0}
+.gap.ok{border-left-color:var(--dry)}
+.gap table{margin:10px 0 12px}
+.gap p:last-child{margin-bottom:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0}
+th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line-2);
+  vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--ink-4);
+  border-bottom-color:var(--line)}
+td:first-child{white-space:nowrap;padding-right:18px}
+.tbl-wrap{overflow-x:auto}
+.toolbar{display:flex;gap:8px;align-items:center;margin:14px 0 0}
+button{font-family:var(--mono);font-size:12px;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--line);border-radius:3px;
+  padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--dry);color:var(--dry)}
+button:focus-visible{outline:2px solid var(--dry);outline-offset:1px}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-4)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<h1>脑机理与暗病毒的任务类型</h1>
+<p class="sub">把 SeekBrain 和病毒暗物质两条线里的每一步，按「跑一次就完 / 能不能停 / 要等多久」标一遍。每条都可以展开看判定依据和它在源码里的出处。</p>
+<p class="meta">端砚·生命科学 v3　·　依据 commit ea8e440　·　批次板已按本页结论补齐　·　2026-12-11</p>
+
+<h2>判据<span class="zh">三问其实是两个轴</span></h2>
+<p class="lead">「一次性」说的是频次，「能不能停」说的是中断代价，「等多久」说的是时长。后两个是独立的两个轴，所以会有任务同时落进两格——结构比对既要等很久也能停，聚类定种要等很久但停不了。下面每条任务三个属性都标，再按你问的三类归名单。</p>
+
+<div class="rules">
+  <div class="rule">
+    <b>频次：一次性 / 可重复</b>
+    <p>一次性 = 产物是一个判断，换一批数据得重新立题，没有可以原样再跑的执行体。</p>
+    <p>可重复 = 同一段逻辑会对下一批数据按同样参数再跑一遍。判据有两个：它被写进了菜谱的「输入 / 输出」或「关键参数」字段，或者它在批次板上本来就是按条计数的。</p>
+  </div>
+  <div class="rule">
+    <b>中断代价：能停 / 不能停</b>
+    <p>能停 = 循环体彼此独立且幂等，停下来已出的部分仍然有效，恢复从下一条开始。界面上它需要「总数 / 已出 / 失败 / 待跑」和一个停止键。</p>
+    <p>不能停 = 全局操作（聚类、统计检验）或带状态的控制循环（自检退回），半途没有可用的中间结果，只能给进度、不能给断点。</p>
+  </div>
+  <div class="rule">
+    <b>时长：轻 / 中 / 重 / 外部</b>
+    <p>轻、中、重按示例里记的步骤耗时排序。那些毫秒数是演示值，不是实测，只用来看哪一步重：结构比对 5,610 &gt; 识别 RdRp 4,820 &gt; 聚类 3,140 &gt; 引物复核 2,740 &gt; AAI 2,260 &gt; 逐 epoch 比对 1,520。</p>
+    <p>外部 = 等的不是算力而是人或湿实验，天到周的量级，进度条没有意义。</p>
+  </div>
+</div>
+
+<div class="toolbar">
+  <button type="button" id="tgl" aria-expanded="false">全部展开</button>
+  <span class="num" style="font-size:12px;color:var(--ink-4)">19 条任务</span>
+</div>
+
+<h2>脑机理<span class="zh">SeekBrain · 2 段对话 · 9 条任务</span></h2>
+<div class="sec" data-line="brain">
+<div class="thead"><span>任务</span><span>频次</span><span>中断</span><span>等待</span></div>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">立题与计划<small>把「转向偏好差多少」写成可检验的对照</small></span></span>
+    <span class="tags">
+      <span class="g g1 on">一次性</span>
+      <span class="g g2 no">不能停</span>
+      <span class="g g3"><i><s class="f"></s><s></s><s></s></i>轻</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>产物是一句话：处理组 vs 对照组，主指标为左转比例。这句话里有物种、有分组、有指标，换一批数据就得重新写，没有可以原样再跑的执行体，所以是一次性的。</p>
+      <p>它整个发生在一次对话回合里，不存在「停到一半的立题」。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:21</code>
+        <pre>{n:'立题与计划',d:'把「转向偏好差多少」写成
+ 可检验的对照：处理组 vs 对照组，
+ 主指标为左转比例',st:'done'}</pre>
+        <p class="note"><span class="tag-real">框架</span>任务树的第一环，取自 SeekBrain 的框架拆解（立题 / 执行 / 自检 / 成稿）。</p>
+      </div>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:203</code>
+        <pre>{k:'think',n:'先把问题写成可检验的对照',ms:120}</pre>
+        <p class="note"><span class="tag-demo">演示</span>耗时为演示值。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">从 NWB 取数<small>60 尾幼鱼 × 每尾 30 个试次</small></span></span>
+    <span class="tags">
+      <span class="g g1">可重复</span>
+      <span class="g g2 yes">能停</span>
+      <span class="g g3"><i><s class="f"></s><s class="f"></s><s></s></i>中</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>读取按个体和试次切分，中断后已经读出来的个体仍然有效，恢复从下一尾开始。</p>
+      <p>菜谱把「NWB + events.csv」固定成了入口，说明下一批同类数据会走同一段取数逻辑，不是这一次专用的。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:205</code>
+        <pre>{k:'tool',n:'SeekBrain · 取数',ms:1180,
+ d:'从 /acquisition 读 60 尾幼鱼、每尾 30 个
+    试次的轨迹，按 trial_events 的 group 列分组',
+ io:[['个体','60（30 / 30）'],['总试次','1,800'],
+     ['有效试次','1,729']]}</pre>
+        <p class="note"><span class="tag-demo">演示</span>个体数与试次数是演示数据，文件头已标注。</p>
+      </div>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:146</code>
+        <pre>tr(['输入 / 输出','NWB + events.csv　→　
+     左转比例、检验统计量、分布图'])</pre>
+        <p class="note"><span class="tag-real">框架</span>菜谱字段结构照用户给的框架拆解写，字段一个没改。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">逐试次判转向方向<small>1,729 个有效试次 · 阈值 ±15°</small></span></span>
+    <span class="tags">
+      <span class="g g1">可重复</span>
+      <span class="g g2 yes">能停</span>
+      <span class="g g3"><i><s class="f"></s><s class="f"></s><s></s></i>中</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>每个试次独立判定左右，彼此不依赖，是最典型的可分片可续跑的循环。停下来只丢正在算的那一个试次。</p>
+      <p>判定阈值 ±15° 被写进了菜谱的关键参数——换这个值结论会变，所以它必须随流程一起复用，这也确认了这一段是可重复的执行体。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:206</code>
+        <pre>{k:'calc',n:'逐试次判转向方向',ms:860,
+ d:'用朝向角在刺激后 2 s 内的净变化定左右。
+    ±15° 是这次定的判定线，不是通用标准——
+    换这个值结论会变，所以它写进了菜谱的关键参数',
+ io:[['判转向阈值','±15°（本次设定）'],
+     ['判为转向','1,729'],['无反应','71']]}</pre>
+        <p class="note"><span class="tag-demo">演示</span>阈值与计数是演示数据。</p>
+      </div>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:148</code>
+        <pre>tr(['常见坑','用试次数而不是个体数当 n，
+     会把伪重复算进去'])</pre>
+        <p class="note">这一条解释了为什么「逐试次」可以分片、但统计那一步的 n 只能是个体数。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">比左转比例 + Mann-Whitney 检验<small>n 取个体数 30 / 30</small></span></span>
+    <span class="tags">
+      <span class="g g1 on">一次性</span>
+      <span class="g g2 no">不能停</span>
+      <span class="g g3"><i><s class="f"></s><s></s><s></s></i>轻</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>检验要全部样本到齐才算得出一个统计量，没有「算了一半的 U 值」。所以它不能停——不是代价高，是中间状态不存在。</p>
+      <p>它依赖前两步的产物、输出的是本次结论，不构成能独立对下一批再跑的步骤，所以归一次性。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:207-208</code>
+        <pre>{k:'calc',n:'两组比左转比例',ms:210,
+ io:[['处理组','0.62'],['对照组','0.49']]},
+{k:'calc',n:'非参数检验',ms:150,
+ d:'个体数 30/30，不假设正态',
+ io:[['Mann-Whitney U','231'],['P','0.004']]}</pre>
+        <p class="note"><span class="tag-demo">演示</span>0.62 / 0.49 / U = 231 / P = 0.004 全部为演示数据，文件头第 13 行已标注「幼鱼转向那一段的具体数字是演示数据」。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">出结论前自检四项<small>不过就退回「分析执行」重做，最多 3 轮</small></span></span>
+    <span class="tags">
+      <span class="g g1 on">一次性</span>
+      <span class="g g2 no">不能停</span>
+      <span class="g g3"><i><s class="f"></s><s class="f"></s><s></s></i>看退回轮数</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>这是一个带状态的控制循环：第几轮、哪一项没过，都是状态。停在中间既没有结论也没有可用的部分结果，所以它和「能停的循环」刚好相反。</p>
+      <p>时长不可预估——四项全过就是一轮，退回就乘以重做一次分析执行的时间，3 轮之后仍不过会带着局限发出来。这一条在界面上要能看出「现在停在哪一环、退回过几次」。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:119-124</code>
+        <pre>const sbChecks=[
+ ['数据完整性', …,'通过'],
+ ['统计前提',   …,'通过'],
+ ['多重比较',   …,'通过（已记）'],
+ ['可复现',     …,'通过']];</pre>
+        <p class="note"><span class="tag-real">论文</span>自检四项与「最多 3 轮重试」的机制来自 SeekBrain 论文与框架拆解（文件头第 5-7 行）；本次四项的具体结论是演示数据。</p>
+      </div>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:33</code>
+        <pre>'自检不通过会退回「分析执行」重做，最多 3 轮；
+ 3 轮之后仍不通过，就带着局限继续，
+ 并把局限写进结论。'</pre>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">逐 epoch 比对 PSG 分期<small>985 个 epoch，取两人一致的 912 个</small></span></span>
+    <span class="tags">
+      <span class="g g1">可重复</span>
+      <span class="g g2 yes">能停</span>
+      <span class="g g3"><i><s class="f"></s><s class="f"></s><s></s></i>中</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>AASM 标准下 30 s 一个 epoch，每个 epoch 独立比对，天然分片。参照集（两人一致的 912 个）在开跑前就定好了，所以中断不影响已比的部分。</p>
+      <p>换一夜记录会原样再跑一遍同一段逻辑，所以是可重复任务。两人本就分歧的 73 个单独留出，这个规则也是跨记录通用的。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:227-228</code>
+        <pre>{k:'ctx',n:'读取记录与人工分期',ms:410,
+ io:[['epoch','985（30 s/epoch）'],
+     ['评分者','2 名 · AASM'],
+     ['两人一致的 epoch','912']]},
+{k:'tool',n:'SeekBrain · 逐 epoch 比对',ms:1520,
+ io:[['比对 epoch','912'],
+     ['总体一致率','82.6%'],['Cohen κ','0.76']]}</pre>
+        <p class="note"><span class="tag-real">AASM</span>总体一致率 82.6% 与 κ 0.76 来自 AASM 评分者间信度项目；epoch 数是演示数据。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">五分期拆开算 + 混淆矩阵<small>行归一化，看 N1 错到哪儿去了</small></span></span>
+    <span class="tags">
+      <span class="g g1 on">一次性</span>
+      <span class="g g2 no">不能停</span>
+      <span class="g g3"><i><s class="f"></s><s></s><s></s></i>轻</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>矩阵要全部 epoch 的比对结果到齐才能按行归一化，半途的行和不等于 1，拿出来会直接看错。所以不能停。</p>
+      <p>产物是这一夜的诊断结论（N1 63.0%，错向集中在 N1 → N2 和 N1 → W），不是一段会复用的执行体。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:229-230</code>
+        <pre>{k:'calc',n:'按分期拆开算',ms:260,
+ d:'五期各自算一致率，再做行归一化的混淆矩阵',
+ io:[['最低','N1 63.0%'],['最高','REM 90.5%']]},
+{k:'calc',n:'看 N1 错到哪儿去了',ms:180,
+ io:[['N1 → N2','21%'],['N1 → W','11%']]}</pre>
+        <p class="note"><span class="tag-real">AASM</span>分阶段一致率（REM 90.5 / N2 85.2 / W 84.1 / N3 67.4 / N1 63.0）来自 AASM 信度项目。<span class="tag-demo" style="margin-left:6px">演示</span>矩阵里逐格的混淆去向是按这组边缘一致率构造的演示数据，卡片上已写明。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">挑 20 段分歧送第三人复核<small>两名评分者意见不一致的段落</small></span></span>
+    <span class="tags">
+      <span class="g g1 on">一次性</span>
+      <span class="g g2 no">—</span>
+      <span class="g g3 ext"><i><s class="f"></s><s class="f"></s><s class="f"></s></i>外部</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>等的是人，不是算力。挑段落这一步本身已经做完了，卡住的是送出去之后——第三位评分者什么时候回话不由系统决定，量级是天。</p>
+      <p>产品自己在局限里写明这一步接不上人工评分队列，所以界面上原本那颗「挑分歧最大的 20 段」按钮被撤掉了：挑出来也没地方送。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:192</code>
+        <pre>'两名评分者的分歧段落已挑出 20 段，
+ 可送第三人复核——这一步产品现在
+ 还连不上人工评分队列。'</pre>
+      </div>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:194</code>
+        <pre>/* 原本这里有一颗「挑分歧最大的 20 段」。
+   人工评分队列没接，挑出来也没地方送，
+   所以不摆这颗键 */</pre>
+        <p class="note">缺口是写在结论里的一句话，不是一颗点了没反应的按钮。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">沉淀成菜谱<small>zebrafish-turn-bias</small></span></span>
+    <span class="tags">
+      <span class="g g1 on">一次性</span>
+      <span class="g g2 no">—</span>
+      <span class="g g3 ext"><i><s class="f"></s><s class="f"></s><s class="f"></s></i>外部</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>要落到一个能检索、能版本化的地方才算做完，这件事不在一次运行之内。端砚现在没有方法库，所以它停在「已写好但没地方放」。</p>
+      <p>任务树六步里，只有这一步的状态不是 <code>done</code> 而是 <code>open</code>——这是源码里唯一一个被标成未完成的环节。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:29</code>
+        <pre>{n:'方法沉淀',d:'这条流程已存成菜谱，
+ 下次同类问题可直接调用',st:'open'}</pre>
+      </div>
+      <div class="src">
+        <code class="loc">src/seekbrain-example.js:153</code>
+        <pre>hint('端砚现在还没有方法库，这份菜谱只存在
+ 这段对话里。要沉淀下来，得先有一个
+ 能检索、能版本化的地方放它。')</pre>
+        <p class="note"><span class="tag-real">论文</span>菜谱机制值 12.6 分（关掉菜谱后 BrainArena 75.8 → 63.2，Wilcoxon P&lt;0.0001）是论文里的数，不是本产品实测。</p>
+      </div>
+    </div>
+  </div>
+</details>
+</div>
+
+<h2>病毒暗物质<span class="zh">NexoMiner · 3 段对话 · 10 条任务</span></h2>
+<div class="sec" data-line="virome">
+<div class="thead"><span>任务</span><span>频次</span><span>中断</span><span>等待</span></div>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">序列筛识别 RdRp<small>HMM009 的 7 个模型 · 命中 1,806</small></span></span>
+    <span class="tags">
+      <span class="g g1">可重复</span>
+      <span class="g g2 yes">能停</span>
+      <span class="g g3 heavy"><i><s class="f"></s><s class="f"></s><s class="f"></s></i>重</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>按文库、按序列逐条扫，分片独立，中断后已扫完的文库不用重做。</p>
+      <p>重的理由不是示例耗时（4,820 ms 是演示值），是规模：上游有 91,870 个宿主文库、381,715 条病毒基因组。这个量级的扫描必然是分钟到小时的长跑。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:181</code>
+        <pre>{k:'tool',n:'NexoMiner · 识别 RdRp',ms:4820,
+ d:'先用 HMM009 的 7 个模型做序列筛，
+    再用结构比对补发散序列',
+ io:[['序列筛命中','1 806'],
+     ['结构比对补回','512'],['合计','2,318']]}</pre>
+      </div>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:24-28</code>
+        <pre>['宿主文库',91870,'个',…],
+['病毒基因组',381715,'条',…],
+['vOTU',63938,'个',…],
+['蛋白',2360333,'个',…],
+['蛋白家族',639737,'个',…]</pre>
+        <p class="note"><span class="tag-real">材料</span>这五段规模全部来自病毒暗物质挖掘（NexoMiner）材料，见文件头第 5-7 行。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">结构比对补发散序列<small>补回 512 条序列筛漏掉的</small></span></span>
+    <span class="tags">
+      <span class="g g1">可重复</span>
+      <span class="g g2 yes">能停</span>
+      <span class="g g3 heavy"><i><s class="f"></s><s class="f"></s><s class="f"></s></i>重</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>逐条序列比对参考集，分片独立可续跑。它是两条线上最贵的一步——示例里 5,610 ms 是所有步骤的最大值。</p>
+      <p>这一步也是整条流水线价值最大的一步：只做序列筛召回 52.8%，补上结构比对才上到 71.2%。所以它既是「最该给断点的任务」，也是「最不该让用户误以为卡死的任务」。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:204</code>
+        <pre>{k:'tool',n:'结构比对 · 比 PDB 与 AFDB 代表集',
+ ms:5610,
+ io:[['命中','4'],['TM-score ≥ 0.5','3']]}</pre>
+      </div>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:122-124</code>
+        <pre>hint('基线 59.4% 来自病毒暗物质挖掘
+ （NexoMiner）材料。本次 71.2% 和
+ 第三行 52.8% 是演示数据——差值说明
+ 结构比对补发散序列这一步值多少。')</pre>
+        <p class="note"><span class="tag-real">材料</span>基线 59.4% 有出处。<span class="tag-demo" style="margin-left:6px">演示</span>71.2% 与 52.8% 是演示数据。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">聚类定种<small>按 90% aa identity → 63,938 个 vOTU</small></span></span>
+    <span class="tags">
+      <span class="g g1">可重复</span>
+      <span class="g g2 no">不能停</span>
+      <span class="g g3 heavy"><i><s class="f"></s><s class="f"></s><s class="f"></s></i>重</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>这是两条线里唯一一个「要等很久但停不了」的任务，所以它单独值得说。</p>
+      <p>聚类是全局操作：簇的边界要看过所有序列才能定。停在半途拿到的簇不是「少一部分的结果」，而是错的结果——后面进来的序列可能把两个簇并成一个。界面上它只能给进度，不能给断点，也不能把中间产物摆出来给人看。</p>
+      <p>它仍然是可重复的：换一批基因组会按同样的 90% 阈值再跑一遍。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:182</code>
+        <pre>{k:'tool',n:'NexoMiner · 聚类定种',ms:3140,
+ d:'按 90% aa identity 聚类',
+ io:[['vOTU','63,938']]}</pre>
+      </div>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:25-26</code>
+        <pre>['病毒基因组',381715,'条',…,
+  '按 90% aa identity，平均 6.0 条并成 1 个 vOTU'],
+['vOTU',63938,'个','按 90% aa identity 聚类到种级',…]</pre>
+        <p class="note"><span class="tag-real">材料</span>381,715 → 63,938 的收敛比来自 NexoMiner 材料。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">比 ICTV 定新颖度<small>逐 vOTU 算 AAI，截断 50% / 30%</small></span></span>
+    <span class="tags">
+      <span class="g g1">可重复</span>
+      <span class="g g2 yes">能停</span>
+      <span class="g g3 heavy"><i><s class="f"></s><s class="f"></s><s class="f"></s></i>重</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>每个 vOTU 独立和 ICTV MSL40 的最近参考比一次 AAI，逐条幂等，停了恢复从下一个 vOTU 开始。63,938 条的量级决定它是长跑。</p>
+      <p>这是唯一一条已经在批次板上有条目的任务：<code>b4</code>「vOTU 新颖度分层」，1,260 条，按条计数——这正好印证了它是「可重复 + 能停」那一类。只不过它现在的状态是 <code>blocked</code>（缺数据），提交不了。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:183</code>
+        <pre>{k:'calc',n:'比 ICTV 定新颖度',ms:2260,
+ d:'算每个 vOTU 与 ICTV MSL40 最近参考的
+    平均氨基酸一致度（AAI），按 AAI 截断分层：
+    &lt;50% 记科级及以上新，&lt;30% 记目级及以上新',
+ io:[['AAI 截断','50% / 30%'],
+     ['科级新','4,128'],['目级及以上新','311']]}</pre>
+        <p class="note"><span class="tag-real">材料</span>科级新 4,128 / 目级及以上 311 来自 NexoMiner 材料。<span class="tag-demo" style="margin-left:6px">演示</span>五个层级的逐层分布是演示数据。</p>
+      </div>
+      <div class="src">
+        <code class="loc">src/mvp-mode.js:454</code>
+        <pre>{id:'b4',n:'vOTU 新颖度分层',k:'darkvirome',
+ st:'blocked',tool:'病毒暗物质挖掘',
+ all:1260,done:0,fail:0,
+ note:'vOTU 表未接入，该批次无法提交'}</pre>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">和最强基线比召回率<small>71.2% vs 59.4%</small></span></span>
+    <span class="tags">
+      <span class="g g1 on">一次性</span>
+      <span class="g g2 no">不能停</span>
+      <span class="g g3"><i><s class="f"></s><s></s><s></s></i>轻</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>一次比值计算，产物是一个判断（高出 11.8 个百分点）。几乎不占时间，也没有中间状态。</p>
+      <p>这条线的「达标」定义就是和最强基线比，不是和一个绝对数比，所以基线出处必须露出来——这决定了它在界面上是一张带出处的对照卡，不是一个任务。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:184</code>
+        <pre>{k:'calc',n:'和最强基线比召回率',ms:410,
+ io:[['本次','71.2%'],['基线','59.4%']]}</pre>
+      </div>
+      <div class="src">
+        <code class="loc">src/research-modes.js:146</code>
+        <pre>darkvirome:[{kind:'fixed',n:'最强基线召回率',
+ v:0.594,src:'病毒暗物质挖掘（NexoMiner）材料'}]</pre>
+        <p class="note"><span class="tag-real">材料</span>基线值和它的出处一起存在配置里，不是写死在文案中。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">No-hit 家族比 PDB 与 AFDB 代表集<small>vOTU_00417 · 命中 4 条，3 条过 0.5</small></span></span>
+    <span class="tags">
+      <span class="g g1 on">一次性</span>
+      <span class="g g2 yes">能停</span>
+      <span class="g g3 heavy"><i><s class="f"></s><s class="f"></s><s class="f"></s></i>重</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>频次上是一次性：这是针对 vOTU_00417 这一个 No-hit 家族提的问题，换一个家族要重新判断「序列比不出来，结构这条路还有没有机会」。</p>
+      <p>但对参考集的比对本身按参考结构分片，所以仍然能停、能续跑。它和上面第 2 条是同一个算子，区别只在频次——这就是为什么频次和中断必须分成两个轴来标。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:201-204</code>
+        <pre>{k:'think',n:'序列比不出来，换结构这条路',ms:130,
+ d:'No-hit 指的是序列层面没有同源。
+    结构保守的时间尺度比序列长，所以还有机会'},
+{k:'calc',n:'先看置信度能不能用',ms:240,
+ io:[['核心区','残基 201–468'],
+     ['核心区 pLDDT','89.2']]},
+{k:'tool',n:'结构比对 · 比 PDB 与 AFDB 代表集',ms:5610}</pre>
+        <p class="note"><span class="tag-real">材料</span>「No-hit 蛋白家族靠结构比对找功能线索」是研究员原话。<span class="tag-demo" style="margin-left:6px">演示</span>TM-score、pLDDT、残基区间是演示数据。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">剔低置信区 + 定三个保守基序<small>motif A / B / C，GDD 在 376–384</small></span></span>
+    <span class="tags">
+      <span class="g g1 on">一次性</span>
+      <span class="g g2 no">不能停</span>
+      <span class="g g3"><i><s class="f"></s><s></s><s></s></i>轻</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>在已经定好的核心区上找三个固定位置，一次算完，秒级。</p>
+      <p>产物是这个家族能不能标成「推定 RdRp」的那个判断依据，不是可复用的执行体。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:205</code>
+        <pre>{k:'calc',n:'定保守基序',ms:320,
+ d:'在核心区上找 RdRp 的三个标志基序',
+ io:[['motif A','231–241'],['motif B','298–312'],
+     ['motif C','376–384 · GDD']]}</pre>
+        <p class="note"><span class="tag-demo">演示</span>三个基序的位置是演示数据；GDD 作为 RdRp 催化基序是领域共识。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">qPCR 送检 195 条 → 回传<small>首轮 163 阳性 / 32 阴性</small></span></span>
+    <span class="tags">
+      <span class="g g1 on">一次性</span>
+      <span class="g g2 no">—</span>
+      <span class="g g3 ext"><i><s class="f"></s><s class="f"></s><s class="f"></s></i>外部</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>等的是湿实验回传，天的量级。对账逻辑本身是秒级的（逐条对编号 180 ms、按判读分组 140 ms），长的是中间那几天。</p>
+      <p>这一条在界面上需要的是一个挂起态：送检清单已经发出，回传还没到。它不占算力，所以给进度条是错的。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:219-221</code>
+        <pre>{k:'ctx',n:'取送检清单与回传表',ms:300,
+ io:[['送检','195 条'],['回传','195 行']]},
+{k:'calc',n:'逐条对编号',ms:180,
+ d:'按 votu_id 对齐，查漏和重复'},
+{k:'calc',n:'按判读分组',ms:140,
+ io:[['阳性','163'],['阴性','32']]}</pre>
+        <p class="note"><span class="tag-real">材料</span>195 条送检、163 条阳性（83.6%）、32 条复核后改判为假阴性 → 精确率 100%，全部来自 NexoMiner 材料。</p>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">引物覆盖度复核 + 重设计复测<small>32 条阴性，覆盖度全部 &lt; 0.6</small></span></span>
+    <span class="tags">
+      <span class="g g1">可重复</span>
+      <span class="g g2 yes">能停</span>
+      <span class="g g3 ext"><i><s class="f"></s><s class="f"></s><s class="f"></s></i>中 + 外部</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>这一条跨两类，所以单独标。前半段（32 条逐条算引物覆盖度）是算力，逐条独立可停；后半段（重设计引物后复测）又回到湿实验，是外部等待。</p>
+      <p>它也是整条线上最贵的一次判断：32 条首轮阴性全部改判为阳性，精确率才成为 100%。自检里专门记了一条——改判依据必须逐条可点开。所以它不只是「久」，还要求每一条的留痕在等待期间就能查。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:223-225</code>
+        <pre>{k:'tool',n:'NexoMiner · 引物覆盖度复核',ms:2740,
+ io:[['复核','32 条'],['覆盖度 &lt; 0.6','32 条']]},
+{k:'calc',n:'重设计引物后复测',ms:160,
+ io:[['改判为阳性','32'],['仍阴性','0']]},
+{k:'exec',n:'自检',ms:390,
+ d:'改判是最贵的一次判断，依据必须逐条留痕，
+    这一项记为必须可点开'}</pre>
+      </div>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:171</code>
+        <pre>hint('32 条首轮阴性全部改判为假阴性，改判依据
+ 逐条记在表里。改判后精确率 100%——
+ 这个 100% 的前提是改判成立，
+ 所以依据必须能点开看。')</pre>
+      </div>
+    </div>
+  </div>
+</details>
+
+<details class="task">
+  <summary>
+    <span class="tn"><span class="ch">›</span><span class="txt">科级及以上 4,439 个人工复核<small>科级新 4,128 + 目级及以上 311</small></span></span>
+    <span class="tags">
+      <span class="g g1 on">一次性</span>
+      <span class="g g2 no">—</span>
+      <span class="g g3 ext"><i><s class="f"></s><s class="f"></s><s class="f"></s></i>外部</span>
+    </span>
+  </summary>
+  <div class="body">
+    <div>
+      <h4>判定依据</h4>
+      <p>等的是人，而且是 4,439 个判断，量级是周。它不占算力，所以和上面那些「重」的算力任务完全不是一类承接。</p>
+      <p>产品自己写明这一步没有复核队列，需要导出后在外部完成——和脑机理那条线的第三人复核是同一个缺口。</p>
+    </div>
+    <div>
+      <h4>资料引用</h4>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:189</code>
+        <pre>'科级及以上的 4 439 个要人工复核才能定稿——
+ 这一步产品现在还没有复核队列，
+ 需要导出后在外部完成。'</pre>
+      </div>
+      <div class="src">
+        <code class="loc">src/darkvirome-example.js:53</code>
+        <pre>hint('判据是与 ICTV MSL40 最近参考的平均氨基酸
+ 一致度。科级及以上的 4 439 个要人工复核，
+ 这一步产品现在还没有队列。')</pre>
+      </div>
+    </div>
+  </div>
+</details>
+</div>
+
+<h2>三份名单<span class="zh">按你问的三类归档</span></h2>
+<div class="lists">
+  <div class="list">
+    <h3>一次性任务</h3>
+    <span class="cnt">11 条 · 产物是一个判断</span>
+    <ul>
+      <li>立题与计划</li>
+      <li>比左转比例 + Mann-Whitney 检验</li>
+      <li>自检四项与退回循环</li>
+      <li>五分期拆开算 + 混淆矩阵</li>
+      <li>和最强基线比召回率</li>
+      <li><b>No-hit 家族的结构比对</b>（一次性，但能停）</li>
+      <li>定三个保守基序</li>
+      <li>qPCR 对账的比对逻辑</li>
+      <li>挑 20 段分歧 / 4,439 个人工复核 / 沉淀成菜谱（三条同时是外部等待）</li>
+    </ul>
+  </div>
+  <div class="list">
+    <h3>能中途停的任务</h3>
+    <span class="cnt">8 条 · 循环体独立且幂等</span>
+    <ul>
+      <li>从 NWB 取数</li>
+      <li>逐试次判转向方向</li>
+      <li>逐 epoch 比对 PSG 分期</li>
+      <li><b>序列筛识别 RdRp</b></li>
+      <li><b>结构比对补发散序列</b></li>
+      <li><b>比 ICTV 定新颖度</b></li>
+      <li><b>No-hit 家族结构比对</b></li>
+      <li>引物覆盖度复核</li>
+      <li style="list-style:none;margin-left:-16px;margin-top:8px;color:var(--ink-4);font-size:12.5px">加粗的四条同时是算力久等，它们需要的是同一套界面：总数 / 已出 / 失败 / 待跑 + 停止键。</li>
+    </ul>
+  </div>
+  <div class="list">
+    <h3>要等很久的任务</h3>
+    <span class="cnt">10 条 · 分两种，不是一回事</span>
+    <ul>
+      <li><b>算力久等（5 条）</b></li>
+      <li>序列筛识别 RdRp</li>
+      <li>结构比对补发散序列</li>
+      <li>聚类定种（<span style="color:var(--zhu)">久等但不能停</span>）</li>
+      <li>比 ICTV 定新颖度</li>
+      <li>No-hit 家族结构比对</li>
+      <li style="list-style:none;margin:10px 0 0 -16px"><b>外部久等（5 条）</b></li>
+      <li>qPCR 送检回传</li>
+      <li>引物重设计后复测</li>
+      <li>4,439 个人工复核</li>
+      <li>20 段分歧送第三人</li>
+      <li>沉淀成菜谱</li>
+    </ul>
+  </div>
+</div>
+
+<h2>两种久等要分开<span class="zh">这是整份梳理里最该落到界面上的一条</span></h2>
+<div class="tbl-wrap">
+<table>
+  <tr><th></th><th>算力久等</th><th>外部久等</th></tr>
+  <tr><td>量级</td><td>分钟到小时</td><td>天到周</td></tr>
+  <tr><td>等的是</td><td>自己的算力</td><td>人，或湿实验</td></tr>
+  <tr><td>进度</td><td>有意义，可以给百分比</td><td><b>没有意义</b>，给了就是假的</td></tr>
+  <tr><td>能停吗</td><td>除聚类外都能停</td><td>停不停不由系统决定</td></tr>
+  <tr><td>界面要什么</td><td>批次卡：总数 / 已出 / 失败 / 待跑 + 停止键 + 跑完通知</td><td>挂起态：发出去了什么、在等谁、回传到了没有、依据能不能点开</td></tr>
+  <tr><td>现在接得住吗</td><td>状态机有了，条目没有</td><td><b>完全没有承接处</b></td></tr>
+</table>
+</div>
+
+<h2>界面上接住了哪些<span class="zh">这一节对照的是改完之后的代码</span></h2>
+<p class="lead">这不是设计建议，是源码里查得到的现状。②和③-算力那一批已经接到批次板上了；③-外部那一批还没有地方放。</p>
+
+<div class="gap">
+  <p><b>①一次性任务：本来就接住了。</b>它们全部表现为对话里一轮带图带表的回答，不需要运行态，也不该进批次板。这一类不用动。</p>
+</div>
+<div class="gap ok">
+  <p><b>②能停的任务 + ③算力久等：已接到批次板。</b>批次板的状态机本来就写好了规矩——跑着的不能删要先停、没跑完的没有结果可看（<code>MV_BACT</code>，<code>src/mvp-mode.js:445-453</code>）。缺的只是条目：原来 <code>MV_BATCH</code> 五条里只有 <code>b4</code> 属于这两条线，而且是 <code>blocked</code>，脑机理一条都没有。</p>
+  <p>现在补了五条（<code>src/skin-a.js</code> §19），加上原有的 <code>b4</code>，九条任务里有六条在板上：</p>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>批次</th><th>条目</th><th>状态</th><th>对应任务</th></tr>
+    <tr><td><code>sb1</code> 幼鱼轨迹取数与逐试次转向判定</td><td class="num">60 尾</td><td>已完成</td><td>取数 + 逐试次判转向</td></tr>
+    <tr><td><code>sb2</code> PSG 逐 epoch 分期比对</td><td class="num">912 epoch</td><td>已完成</td><td>逐 epoch 比对</td></tr>
+    <tr><td><code>dv1</code> RdRp 序列筛 · HMM009</td><td class="num">7 个模型</td><td>已完成</td><td>序列筛识别 RdRp</td></tr>
+    <tr><td><code>dv2</code> 发散序列结构比对补回</td><td class="num">512 条</td><td>运行中 388 / 512</td><td>结构比对补发散序列</td></tr>
+    <tr><td><code>dv3</code> 引物覆盖度复核</td><td class="num">32 条</td><td>已完成</td><td>引物覆盖度复核</td></tr>
+    <tr><td><code>b4</code> vOTU 新颖度分层</td><td class="num">1,260 条</td><td>缺数据</td><td>比 ICTV 定新颖度</td></tr>
+  </table>
+  </div>
+  <p><code>dv2</code> 是这一批的样板：运行中、已结束 388 / 512、有进度条、有「停止剩余工作」、逐条明细能按状态筛。这正是「能停 + 算力久等」该长的样子。</p>
+</div>
+<div class="gap">
+  <p><b>剩下三条没上板，因为批次板的单位是「条」。</b>聚类定种根本没有「条」这个单位——簇的边界要看过所有序列才定，半途拿到的簇是错的而不是少一部分，这也正是它不能停的原因，给它一张按条计数的卡会同时说错两件事。No-hit 家族结构检索这次的对象只有 <code>vOTU_00417</code> 一个家族，一条的「批次」没有意义。取数和逐试次判转向合成了一张卡，因为它们是同一个按个体的循环，而且 n 本来就只能取个体数。</p>
+</div>
+<div class="gap">
+  <p><b>③外部久等：还是一个都接不住。</b>方法库没有（<code>seekbrain-example.js:153</code>）、人工评分队列没接（<code>:192</code>）、vOTU 人工复核队列没有（<code>darkvirome-example.js:189</code>、<code>:53</code>）、湿实验回传没有挂起态。这四处现在都是用一句话写在结论里的缺口——按这个产品自己的规矩（没有的能力照实说，不编一个入口填上去），这比摆四颗点了没反应的按钮诚实，但缺口本身还在。批次板接不了它们：它们不占算力，按条计数和进度条对它们都是假的。</p>
+</div>
+
+<h2>数字的出处<span class="zh">哪些有来源，哪些是演示数据</span></h2>
+<div class="tbl-wrap">
+<table>
+  <tr><th>出处</th><th>数字</th></tr>
+  <tr><td><span class="tag-real">材料</span>NexoMiner</td><td class="num">91,870 文库 / 5,653 物种 / 381,715 基因组 / 63,938 vOTU / 2,360,333 蛋白 / 639,737 家族；基线召回 59.4%；qPCR 195 送检、163 阳性（83.6%）、32 改判 → 精确率 100%</td></tr>
+  <tr><td><span class="tag-real">论文</span>SeekBrain</td><td class="num">自检四项、最多 3 轮重试、菜谱值 12.6 分（BrainArena 75.8 → 63.2，Wilcoxon P&lt;0.0001）、75.8 / 64.1 / 58.1 三方成绩</td></tr>
+  <tr><td><span class="tag-real">AASM</span>信度项目</td><td class="num">总体一致率 82.6%、κ 0.76；REM 90.5 / N2 85.2 / W 84.1 / N3 67.4 / N1 63.0</td></tr>
+  <tr><td><span class="tag-demo">演示</span>演示数据</td><td class="num">幼鱼那一段的全部数字（0.62 / 0.49、U = 231、P = 0.004）；混淆矩阵逐格去向；新颖度五层分布；TM-score 与 pLDDT；系统发育树拓扑；召回率 71.2% / 52.8%；所有步骤耗时</td></tr>
+</table>
+</div>
+<p style="color:var(--ink-4);font-size:13px">演示数据在原型里都标了「演示数据」，这份梳理里也逐条标出来了——分类结论靠的是任务的结构（循环体是否独立、是否全局、等的是人还是算力），不靠这些数字的大小，所以演示数据不影响上面的归类。</p>
+
+<footer>
+端砚·生命科学 v3　·　commit ea8e440　·　源码 src/seekbrain-example.js（258 行）、src/darkvirome-example.js（250 行）、src/mvp-mode.js、src/research-modes.js
+</footer>
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('tgl');
+  var all=Array.prototype.slice.call(document.querySelectorAll('details.task'));
+  btn.addEventListener('click',function(){
+    var open=btn.getAttribute('aria-expanded')==='true';
+    all.forEach(function(d){d.open=!open});
+    btn.setAttribute('aria-expanded',String(!open));
+    btn.textContent=open?'全部展开':'全部收起';
+  });
+})();
+</script>

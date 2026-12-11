@@ -38638,6 +38638,79 @@ document.addEventListener('click',e=>{
     if(!d.contains(e.target))d.open=false;});
 });
 
+
+/* ── §19 把两条线里「逐条能停」的任务接到批次板 ──────────────────
+   批次板的单位是「条」：一个批量任务 = 一个工具 × 一批条目，
+   卡片上只说数得出来的三个数。所以能上板的只有逐条独立、
+   停下来已出的部分仍然有效的任务。
+
+   没有上板的三条，以及为什么：
+   · 聚类定种 —— 它根本没有「条」这个单位。簇的边界要看过所有序列
+     才定，半途拿到的簇是错的而不是少一部分。这也正是它不能停的原因，
+     所以给它一张按条计数的卡会同时说错两件事。
+   · No-hit 家族结构检索 —— 这次的对象只有 vOTU_00417 一个家族，
+     一条的「批次」没有意义，它是一次运行。
+   · 幼鱼取数和逐试次判转向合成一张卡 —— 它们是同一个按个体的循环，
+     而且 n 本来就只能取个体数（菜谱的「常见坑」那一条）。 */
+const SKIN_BATCH=[
+ {id:'sb1',n:'幼鱼轨迹取数与逐试次转向判定',k:'sleep',st:'done',tool:'脑机理分析',
+  all:60,done:60,fail:0,at:'12-08 14:20',
+  from:'这批幼鱼行为记录里，药物处理组的转向偏好和对照差多少',
+  scope:'60 尾幼鱼的行为轨迹 · 处理组 30 / 对照组 30',
+  note:'60 尾各跑一次：读 NWB 轨迹，按 ±15° 逐试次判左右。1,800 个试次里 71 个无反应，不计入判定',
+  lab:i=>i<=30?'处理组 #'+String(i).padStart(2,'0'):'对照组 #'+String(i-30).padStart(2,'0')},
+
+ {id:'sb2',n:'PSG 逐 epoch 分期比对',k:'sleep',st:'done',tool:'脑机理分析',
+  all:912,done:912,fail:0,at:'12-09 10:05',
+  from:'这一夜的 PSG 自动分期，N1 的一致率为什么这么低',
+  scope:'两名评分者一致的 912 个 epoch',
+  note:'985 个 epoch 里取两名评分者一致的 912 个逐条比对；两人本就分歧的 73 个单独留出，不算进一致率',
+  lab:i=>'epoch '+String(i).padStart(4,'0')},
+
+ {id:'dv1',n:'RdRp 序列筛 · HMM009',k:'darkvirome',st:'done',tool:'病毒暗物质挖掘',
+  all:7,done:7,fail:0,at:'12-07 21:30',
+  from:'这批宏转录组挖出多少 vOTU？有几个是科级新的',
+  scope:'HMM009 的 7 个 RdRp 隐马模型',
+  note:'7 个 RdRp 隐马模型，每个对 18,442 条 contig 扫一遍；合计命中 1,806 条',
+  lab:i=>'RdRp_'+i},
+
+ {id:'dv2',n:'发散序列结构比对补回',k:'darkvirome',st:'running',tool:'病毒暗物质挖掘',
+  all:512,done:388,fail:0,at:'今天 08:15',
+  from:'序列筛漏掉的发散序列，用结构比对补回来',
+  scope:'序列筛没命中的 512 条发散序列',
+  note:'序列筛没命中的 512 条逐条比结构。这是整条流水线最重的一步，召回率从 52.8% 抬到 71.2% 靠的就是它',
+  lab:i=>'contig_'+String(i).padStart(5,'0')},
+
+ {id:'dv3',n:'引物覆盖度复核',k:'darkvirome',st:'done',tool:'病毒暗物质挖掘',
+  all:32,done:32,fail:0,at:'12-09 16:40',
+  from:'qPCR 的结果回来了，和送检清单对一下账',
+  scope:'32 条首轮阴性的引物',
+  note:'32 条首轮阴性逐条算引物覆盖度，全部低于 0.6。重设计后的复测在湿实验，不在本批次内',
+  lab:i=>'首轮阴性 #'+String(i).padStart(2,'0')}
+];
+
+if(typeof MV_BATCH!=='undefined'&&Array.isArray(MV_BATCH)){
+ for(const b of SKIN_BATCH)if(!MV_BATCH.some(x=>x.id===b.id))MV_BATCH.push(b);
+ /* 卡片上的「打开」读的是运行库，不是这张表。seedReview 只在 MV_BATCH
+    的原始五条上跑过一次，而且 initialized 存在 localStorage 里，所以
+    新加的这几条得自己补一条运行记录，否则点开是「找不到该批次」。 */
+ if(typeof record==='function'&&typeof runs==='function'){
+  const RSTATE={running:'运行中',done:'已完成',partial:'部分成功',blocked:'待补充',queued:'排队中'};
+  let added=false;
+  for(const b of SKIN_BATCH){
+   if(runs().some(r=>r.batch===b.id))continue;
+   const entries=Array.from({length:b.all},(_,i)=>({
+     name:b.lab(i+1),version:'示例 v1',
+     status:i<b.done?'完成':i<b.done+b.fail?'失败':'等待',
+     reason:(i>=b.done&&i<b.done+b.fail)?b.note:'',records:null}));
+   record({id:'RUN-'+b.id,name:b.n,source:'批量执行',batch:b.id,
+     state:RSTATE[b.st]||'排队中',entries,scope:b.scope||b.note,at:Date.now()-3600000});
+   added=true;
+  }
+  if(added&&typeof save==='function')save();
+ }
+}
+
 }
 
 /* ── 皮肤 B 的行为层 ─────────────────────────────────────────
